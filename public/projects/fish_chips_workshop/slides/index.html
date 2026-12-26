@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>fish-n-chips workshop slides | Luda Hex</title>
+<meta name="description" content="The slides from the Fish &amp; Chips workshop: how a pocket radio spots trackers and cameras, Wi-Fi beacons and BLE adverts up close, and a fish that keeps watch.">
+<meta property="og:title" content="fish-n-chips: who’s watching? (workshop slides)">
+<meta property="og:description" content="Wi-Fi beacons and BLE adverts up close, and a fish that keeps watch.">
+<meta property="og:image" content="https://ludahex.nl/projects/fish_chips_workshop/fish-chips-art-rotation.gif">
+<style>
+/* Fonts are self-hosted: an anti-surveillance page shouldn't phone a font CDN. */
+@font-face { font-family: "Space Grotesk"; font-weight: 300 700; src: url(fonts/space-grotesk-latin-wght-normal.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "JetBrains Mono"; font-weight: 100 800; src: url(fonts/jetbrains-mono-latin-wght-normal.woff2) format("woff2"); font-display: swap; }
+
+html, body { margin: 0; height: 100%; background: #060918; overflow: hidden; }
+body { font-family: "Space Grotesk", Arial, sans-serif; color: #F6F3EA; }
+/* The stage is the deck's 1920x1080 canvas, scaled to fit the window. */
+#stage { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform-origin: 0 0; }
+.slide { position: absolute; inset: 0; width: 1920px; height: 1080px; display: none; overflow: hidden; }
+.slide.active { display: block; }
+.slide p, .slide h1, .slide h2, .slide h3 { margin: 0; }
+.slide svg { display: block; }
+
+/* fish-n-chips workshop: night-ink radio-hacker look, neon accents, pixel fish. */
+:root {
+  --ink: #0B1026;
+  --ink2: #171D4A;
+  --panel: #10163A;
+  --paper: #F6F3EA;
+  --soft: #BAC4EA;
+  --cyan: #3DE8FF;
+  --pink: #FF4FA3;
+  --yellow: #FFD23F;
+  --orange: #FF8A3D;
+  --violet: #9B8CFF;
+}
+
+.slide { font-family: 'Space Grotesk', Arial, sans-serif; color: var(--paper); }
+.slide { padding: 128px; background: var(--ink); box-sizing: border-box; }
+.night { background: linear-gradient(135deg, #0B1026 0%, #1A1250 100%); }
+.deep { background: linear-gradient(160deg, #0B1026 0%, #08203A 100%); }
+
+/* Type scale: 168 cover / 72 / 44 / 32 / 24 */
+.eyebrow { font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 24px; letter-spacing: 4px; color: var(--cyan); margin: 0; }
+.title { font-size: 72px; font-weight: 700; line-height: 1.05; color: var(--paper); margin: 16px 0 0; }
+.lead { font-size: 32px; line-height: 1.4; color: var(--soft); margin: 24px 0 0; }
+.mono { font-family: 'JetBrains Mono', 'Courier New', monospace; }
+.c-cyan { color: var(--cyan); }
+.c-pink { color: var(--pink); }
+.c-yellow { color: var(--yellow); }
+.c-orange { color: var(--orange); }
+
+/* Pills */
+.chips { display: flex; gap: 16px; margin-top: 40px; flex-wrap: wrap; }
+.chip { font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 24px; margin: 0; padding: 10px 22px; border-radius: 999px; border: 3px solid var(--cyan); color: var(--cyan); }
+.chip.pink { border-color: var(--pink); color: var(--pink); }
+.chip.yellow { border-color: var(--yellow); color: var(--yellow); }
+.chip.orange { border-color: var(--orange); color: var(--orange); }
+
+/* Cards */
+.cards { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 32px; margin-top: 40px; }
+.card { background: var(--panel); border-radius: 28px; padding: 32px 36px; box-sizing: border-box; border-top: 8px solid var(--cyan); }
+.card.pink { border-top-color: var(--pink); }
+.card.yellow { border-top-color: var(--yellow); }
+.card .tag { font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 24px; margin: 0; color: var(--cyan); }
+.card.pink .tag { color: var(--pink); }
+.card.yellow .tag { color: var(--yellow); }
+.card h3 { font-size: 44px; font-weight: 700; margin: 8px 0 0; color: var(--paper); }
+.card .body { font-size: 24px; line-height: 1.45; color: var(--soft); margin: 14px 0 0; }
+
+/* Motion: plain rules are the finished look; animations play on arrival. */
+@keyframes rise { from { opacity: 0; transform: translateY(36px); } to { opacity: 1; transform: translateY(0); } }
+.slide.active .rise { animation: rise 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(var(--i, 0) * 140ms); }
+
+@keyframes ring { from { opacity: 0.95; transform: scale(0.2); } to { opacity: 0; transform: scale(1); } }
+.ring { position: absolute; left: 0; top: 0; width: 680px; height: 680px; border-radius: 50%; border: 6px solid var(--cyan); box-sizing: border-box; opacity: 0.45; transform: scale(0.7); animation: ring 4000ms ease-out infinite; animation-delay: calc(var(--i, 0) * -1000ms); }
+.ring.pink { border-color: var(--pink); }
+.ring.yellow { border-color: var(--yellow); }
+.ring.violet { border-color: var(--violet); }
+
+@keyframes bob { from { transform: translateY(0); } to { transform: translateY(-18px); } }
+.bob { animation: bob 2400ms ease-in-out infinite alternate; }
+
+@keyframes drift1 { from { opacity: 0; transform: translate(-150px, -70px); } 30% { opacity: 1; } to { opacity: 0; transform: translate(0, 0); } }
+@keyframes drift2 { from { opacity: 0; transform: translate(150px, -40px); } 30% { opacity: 1; } to { opacity: 0; transform: translate(0, 0); } }
+@keyframes drift3 { from { opacity: 0; transform: translate(-60px, 110px); } 30% { opacity: 1; } to { opacity: 0; transform: translate(0, 0); } }
+.pkt { position: absolute; font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 24px; margin: 0; padding: 6px 14px; border-radius: 10px; background: #1B2357; white-space: nowrap; }
+.pkt.a { animation: drift1 4200ms ease-in infinite; }
+.pkt.b { animation: drift2 4200ms ease-in infinite; animation-delay: -1400ms; }
+.pkt.c { animation: drift3 4200ms ease-in infinite; animation-delay: -2800ms; }
+
+@keyframes sweep { from { transform: translateX(-160px); } to { transform: translateX(1660px); } }
+.sweep { position: absolute; left: 0; top: 0; width: 160px; height: 100%; background: linear-gradient(90deg, rgba(61, 232, 255, 0) 0%, rgba(61, 232, 255, 0.35) 50%, rgba(61, 232, 255, 0) 100%); animation: sweep 3200ms linear infinite; }
+
+@keyframes flash { 0% { opacity: 1; } 50% { opacity: 0; } 100% { opacity: 1; } }
+.flash { animation: flash 1200ms steps(1) infinite; }
+
+@keyframes swim { from { transform: translateX(0); } to { transform: translateX(150px); } }
+.swim { animation: swim 5000ms ease-in-out infinite alternate; }
+
+
+/* Chrome around the deck */
+#hud { position: fixed; left: 16px; right: 16px; bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 12px; font: 14px "JetBrains Mono", monospace; color: #8A93BF; pointer-events: none; }
+#hud a, #hud button { pointer-events: auto; color: #3DE8FF; background: none; border: 0; font: inherit; cursor: pointer; padding: 6px 8px; text-decoration: none; }
+#hud a:focus-visible, #hud button:focus-visible { outline: 2px solid #3DE8FF; border-radius: 4px; }
+#notes { position: fixed; left: 0; right: 0; bottom: 0; max-height: 38vh; overflow: auto; background: rgba(11, 16, 38, 0.96); border-top: 3px solid #FF4FA3; padding: 18px 24px 48px; font-size: 17px; line-height: 1.5; color: #D9DEF5; display: none; }
+#notes.show { display: block; }
+#notes p, #notes ul, #notes ol { margin: 0 0 8px; }
+#notes b { color: #FFD23F; }
+@media (prefers-reduced-motion: reduce) {
+  .slide *, .slide *::before, .slide *::after { animation: none !important; }
+}
+</style>
+</head>
+<body>
+<main id="stage" aria-live="polite">
+<section id="cover" class="slide night" aria-roledescription="slide" aria-label="1 of 6">
+<div style="position:absolute; left:1112px; top:200px; width:680px; height:680px;">
+<div class="ring" style="--i:0; transform:scale(0.4);"></div>
+<div class="ring pink" style="--i:1; transform:scale(0.6);"></div>
+<div class="ring yellow" style="--i:2; transform:scale(0.8);"></div>
+<div class="ring violet" style="--i:3; transform:scale(1);"></div>
+<div class="bob" style="position:absolute; left:148px; top:208px; width:384px; height:264px;">
+<svg aria-label="Pixel-art orange fish, the device's home-screen character" width="384" height="264" viewBox="0 0 384 264" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges"><rect x="180" y="12" width="24" height="12" fill="#E75118"/><rect x="180" y="24" width="36" height="12" fill="#E75118"/><rect x="168" y="36" width="48" height="12" fill="#E75118"/><rect x="216" y="36" width="36" height="12" fill="#FF8E29"/><rect x="0" y="48" width="24" height="12" fill="#E75118"/><rect x="156" y="48" width="12" height="12" fill="#E75118"/><rect x="168" y="48" width="132" height="12" fill="#FF8E29"/><rect x="0" y="60" width="36" height="12" fill="#E75118"/><rect x="144" y="60" width="180" height="12" fill="#FF8E29"/><rect x="0" y="72" width="48" height="12" fill="#E75118"/><rect x="132" y="72" width="144" height="12" fill="#FF8E29"/><rect x="276" y="72" width="36" height="12" fill="#000000"/><rect x="312" y="72" width="24" height="12" fill="#FF8E29"/><rect x="12" y="84" width="48" height="12" fill="#E75118"/><rect x="120" y="84" width="144" height="12" fill="#FF8E29"/><rect x="264" y="84" width="36" height="12" fill="#000000"/><rect x="300" y="84" width="12" height="12" fill="#FFFFFF"/><rect x="312" y="84" width="12" height="12" fill="#000000"/><rect x="324" y="84" width="24" height="12" fill="#FF8E29"/><rect x="12" y="96" width="24" height="12" fill="#E75118"/><rect x="36" y="96" width="12" height="12" fill="#FF8E29"/><rect x="48" y="96" width="24" height="12" fill="#E75118"/><rect x="120" y="96" width="144" height="12" fill="#FF8E29"/><rect x="264" y="96" width="60" height="12" fill="#000000"/><rect x="324" y="96" width="24" height="12" fill="#FF8E29"/><rect x="24" y="108" width="24" height="12" fill="#E75118"/><rect x="48" y="108" width="12" height="12" fill="#FF8E29"/><rect x="60" y="108" width="36" height="12" fill="#E75118"/><rect x="108" y="108" width="156" height="12" fill="#FF8E29"/><rect x="264" y="108" width="60" height="12" fill="#000000"/><rect x="324" y="108" width="36" height="12" fill="#FF8E29"/><rect x="36" y="120" width="72" height="12" fill="#E75118"/><rect x="108" y="120" width="168" height="12" fill="#FF8E29"/><rect x="276" y="120" width="36" height="12" fill="#000000"/><rect x="312" y="120" width="48" height="12" fill="#FF8E29"/><rect x="36" y="132" width="72" height="12" fill="#E75118"/><rect x="108" y="132" width="72" height="12" fill="#FF8E29"/><rect x="180" y="132" width="12" height="12" fill="#E75118"/><rect x="192" y="132" width="168" height="12" fill="#FF8E29"/><rect x="24" y="144" width="24" height="12" fill="#E75118"/><rect x="48" y="144" width="12" height="12" fill="#FF8E29"/><rect x="60" y="144" width="36" height="12" fill="#E75118"/><rect x="108" y="144" width="60" height="12" fill="#FF8E29"/><rect x="168" y="144" width="36" height="12" fill="#E75118"/><rect x="204" y="144" width="72" height="12" fill="#FF8E29"/><rect x="276" y="144" width="24" height="12" fill="#FF41A5"/><rect x="300" y="144" width="36" height="12" fill="#FF8E29"/><rect x="336" y="144" width="24" height="12" fill="#000000"/><rect x="12" y="156" width="24" height="12" fill="#E75118"/><rect x="36" y="156" width="12" height="12" fill="#FF8E29"/><rect x="48" y="156" width="24" height="12" fill="#E75118"/><rect x="120" y="156" width="48" height="12" fill="#FF8E29"/><rect x="168" y="156" width="48" height="12" fill="#E75118"/><rect x="216" y="156" width="60" height="12" fill="#FF8E29"/><rect x="276" y="156" width="24" height="12" fill="#FF41A5"/><rect x="300" y="156" width="48" height="12" fill="#FF8E29"/><rect x="12" y="168" width="48" height="12" fill="#E75118"/><rect x="120" y="168" width="12" height="12" fill="#FF8E29"/><rect x="132" y="168" width="48" height="12" fill="#FFCB7B"/><rect x="180" y="168" width="24" height="12" fill="#E75118"/><rect x="204" y="168" width="132" height="12" fill="#FFCB7B"/><rect x="336" y="168" width="12" height="12" fill="#FF8E29"/><rect x="0" y="180" width="48" height="12" fill="#E75118"/><rect x="132" y="180" width="12" height="12" fill="#FF8E29"/><rect x="144" y="180" width="180" height="12" fill="#FFCB7B"/><rect x="324" y="180" width="12" height="12" fill="#FF8E29"/><rect x="0" y="192" width="36" height="12" fill="#E75118"/><rect x="144" y="192" width="12" height="12" fill="#FF8E29"/><rect x="156" y="192" width="156" height="12" fill="#FFCB7B"/><rect x="312" y="192" width="12" height="12" fill="#FF8E29"/><rect x="0" y="204" width="24" height="12" fill="#E75118"/><rect x="168" y="204" width="12" height="12" fill="#FF8E29"/><rect x="180" y="204" width="108" height="12" fill="#FFCB7B"/><rect x="288" y="204" width="12" height="12" fill="#FF8E29"/><rect x="216" y="216" width="36" height="12" fill="#FF8E29"/><rect x="204" y="228" width="36" height="12" fill="#E75118"/><rect x="216" y="240" width="12" height="12" fill="#E75118"/></svg>
+</div>
+<p class="pkt a c-cyan" style="left:20px; top:110px;">4C 00 12 19</p>
+<p class="pkt b c-pink" style="left:450px; top:80px;">B4:1E:52</p>
+<p class="pkt c c-yellow" style="left:90px; top:540px;">Flock-a1B2c3</p>
+</div>
+<div style="width:960px; height:824px; display:flex; flex-direction:column; justify-content:center;">
+<p class="eyebrow rise" style="--i:0">WORKSHOP · WHO’S WATCHING?</p>
+<h1 class="rise" style="--i:1; font-size:120px; font-weight:700; line-height:1.05; margin:24px 0 0;"><span class="c-orange">fish</span><span class="c-pink">-n-</span><span class="c-yellow">chips</span></h1>
+<p class="rise" style="--i:2; font-size:44px; line-height:1.3; color:var(--paper); margin:32px 0 0;">Everything around you is chattier than you think. This little board listens in, and a fish tells you when something’s watching.</p>
+<div class="chips rise" style="--i:3">
+<p class="chip">Bluetooth LE</p>
+<p class="chip pink">2.4 GHz Wi-Fi</p>
+<p class="chip yellow">ESP32-S3</p>
+<p class="chip orange">never connects to anything</p>
+</div>
+</div>
+</section>
+
+<section id="detect" class="slide deep" aria-roledescription="slide" aria-label="2 of 6">
+<p class="eyebrow rise" style="--i:0">01 · LISTEN, DON’T TOUCH</p>
+<h2 class="title rise" style="--i:1">Every gadget shouts. I just listen.</h2>
+<p class="lead rise" style="--i:2">Phones, tags and cameras announce themselves several times a second, because they want to be found. I catch those announcements and check them against 51 fingerprints, every one from a public source.</p>
+<div class="rise" style="--i:3; position:relative; overflow:hidden; margin-top:36px; background:#10163A; border-radius:20px; border:3px solid #2A3577; padding:22px 32px; box-sizing:border-box;">
+<div class="sweep"></div>
+<p class="mono" style="font-size:32px; margin:0; color:#BAC4EA; white-space:nowrap;"><span class="c-cyan">ADVERT</span>   02 01 06   1E FF <b class="c-yellow">4C 00</b> <b class="c-pink">12 19</b> 10 A1 7F …   <span class="c-orange">−61 dBm</span></p>
+</div>
+<p class="rise" style="--i:3; font-size:24px; line-height:1.4; color:#BAC4EA; margin:12px 0 0;">One Bluetooth advert, byte by byte: <span class="c-yellow">4C 00</span> is Apple’s company ID, <span class="c-pink">12 19</span> says “Find My, away from its owner”.</p>
+<div class="cards">
+<div class="card rise" style="--i:4">
+<p class="tag">FINGERPRINT</p>
+<h3>What it says</h3>
+<p class="body">Bluetooth company IDs and service codes, or Wi-Fi names like Flock-a1B2c3 and Ring Setup.</p>
+</div>
+<div class="card yellow rise" style="--i:5">
+<p class="tag">MAKER PREFIX</p>
+<h3>Who built it</h3>
+<p class="body">The first three bytes of a hardware address name the maker in the IEEE registry: B4:1E:52 is Flock Safety, 00:40:8C is Axis.</p>
+</div>
+<div class="card pink rise" style="--i:6">
+<p class="tag">BEHAVIOUR</p>
+<h3>What it does</h3>
+<p class="body">A tag that stays with you for 20 minutes, a burst of fake pairing popups, one Wi-Fi name served both open and locked.</p>
+</div>
+</div>
+</section>
+
+<section id="wifi" class="slide night" aria-roledescription="slide" aria-label="3 of 6">
+<p class="eyebrow rise" style="--i:0">02 · WI-FI, UP CLOSE</p>
+<h2 class="title rise" style="--i:1">Wi-Fi: reading the beacon</h2>
+<p class="lead rise" style="--i:2">Every access point sends a beacon about ten times a second. No monitor mode yet: every 4 seconds the ESP32 scans and hands me what it parsed from beacons and probe responses.</p>
+<p class="mono rise" style="--i:3; font-size:24px; color:#9B8CFF; margin:20px 0 8px;">MOCK BEACON · MAC HEADER</p>
+<div class="rise" style="--i:3; display:flex; gap:12px;">
+<div style="width:170px; flex:none; background:#1B2357; border-radius:14px; padding:12px 14px; box-sizing:border-box;"><p class="mono" style="font-size:24px; margin:0; color:#8A93BF;">frame ctl</p><p class="mono" style="font-size:28px; margin:4px 0 0; color:#F6F3EA;">80 00</p></div>
+<div style="width:150px; flex:none; background:#1B2357; border-radius:14px; padding:12px 14px; box-sizing:border-box;"><p class="mono" style="font-size:24px; margin:0; color:#8A93BF;">duration</p><p class="mono" style="font-size:28px; margin:4px 0 0; color:#F6F3EA;">00 00</p></div>
+<div style="width:330px; flex:none; background:#1B2357; border-radius:14px; padding:12px 14px; box-sizing:border-box;"><p class="mono" style="font-size:24px; margin:0; color:#8A93BF;">dest (broadcast)</p><p class="mono" style="font-size:28px; margin:4px 0 0; color:#F6F3EA;">FF:FF:FF:FF:FF:FF</p></div>
+<div style="width:330px; flex:none; background:#1B2357; border-radius:14px; padding:12px 14px; box-sizing:border-box;"><p class="mono" style="font-size:24px; margin:0; color:#8A93BF;">source</p><p class="mono" style="font-size:28px; margin:4px 0 0; color:#F6F3EA;">B4:1E:52:7A:10:C3</p></div>
+<div style="width:330px; flex:none; background:#3A3110; border-radius:14px; padding:12px 14px; box-sizing:border-box; border:3px solid #FFD23F;"><p class="mono" style="font-size:24px; margin:0; color:#FFD23F;">BSSID · maker</p><p class="mono" style="font-size:28px; margin:4px 0 0; color:#F6F3EA;"><b class="c-yellow">B4:1E:52</b>:7A:10:C3</p></div>
+<div style="width:130px; flex:none; background:#1B2357; border-radius:14px; padding:12px 14px; box-sizing:border-box;"><p class="mono" style="font-size:24px; margin:0; color:#8A93BF;">seq</p><p class="mono" style="font-size:28px; margin:4px 0 0; color:#F6F3EA;">10 2A</p></div>
+</div>
+<p class="mono rise" style="--i:4; font-size:24px; color:#9B8CFF; margin:14px 0 8px;">BODY · TAGGED ELEMENTS</p>
+<div class="rise" style="--i:4; display:flex; gap:12px;">
+<div style="width:190px; flex:none; background:#1B2357; border-radius:14px; padding:12px 14px; box-sizing:border-box;"><p class="mono" style="font-size:24px; margin:0; color:#8A93BF;">timestamp</p><p class="mono" style="font-size:28px; margin:4px 0 0; color:#F6F3EA;">8 bytes</p></div>
+<div style="width:150px; flex:none; background:#1B2357; border-radius:14px; padding:12px 14px; box-sizing:border-box;"><p class="mono" style="font-size:24px; margin:0; color:#8A93BF;">interval</p><p class="mono" style="font-size:28px; margin:4px 0 0; color:#F6F3EA;">64 00</p></div>
+<div style="width:390px; flex:none; background:#0E3340; border-radius:14px; padding:12px 14px; box-sizing:border-box; border:3px solid #3DE8FF;"><p class="mono" style="font-size:24px; margin:0; color:#3DE8FF;">SSID · id 00, len 0C</p><p class="mono" style="font-size:28px; margin:4px 0 0; color:#F6F3EA;">“Flock-a1B2c3”</p></div>
+<div style="width:240px; flex:none; background:#1B2357; border-radius:14px; padding:12px 14px; box-sizing:border-box;"><p class="mono" style="font-size:24px; margin:0; color:#8A93BF;">rates · 01</p><p class="mono" style="font-size:28px; margin:4px 0 0; color:#F6F3EA;">82 84 8B …</p></div>
+<div style="width:200px; flex:none; background:#3A1430; border-radius:14px; padding:12px 14px; box-sizing:border-box; border:3px solid #FF4FA3;"><p class="mono" style="font-size:24px; margin:0; color:#FF4FA3;">DS · 03</p><p class="mono" style="font-size:28px; margin:4px 0 0; color:#F6F3EA;">channel 6</p></div>
+<div style="width:228px; flex:none; background:#3A2312; border-radius:14px; padding:12px 14px; box-sizing:border-box; border:3px solid #FF8A3D;"><p class="mono" style="font-size:24px; margin:0; color:#FF8A3D;">RSN · 30</p><p class="mono" style="font-size:28px; margin:4px 0 0; color:#F6F3EA;">WPA2</p></div>
+</div>
+<div style="display:flex; gap:32px; margin-top:32px;">
+<div class="rise" style="--i:5; flex:1; background:#10163A; border-radius:24px; padding:26px 32px; box-sizing:border-box; border-left:8px solid #FF4FA3;">
+<h3 style="font-size:32px; font-weight:700; margin:0; color:#FF4FA3;">What gets flagged</h3>
+<p style="font-size:24px; line-height:1.45; margin:10px 0 0; color:#BAC4EA;">Flock’s own prefix or its <span class="mono">Flock-xxxxxx</span> names. Camera, body-cam and plate-reader makers. A Wi-Fi Pineapple. One network name served both open and locked: that’s how an evil twin fishes for logins.</p>
+</div>
+<div class="rise" style="--i:6; flex:1; background:#10163A; border-radius:24px; padding:26px 32px; box-sizing:border-box; border-left:8px solid #3DE8FF;">
+<h3 style="font-size:32px; font-weight:700; margin:0; color:#3DE8FF;">What it lets go</h3>
+<p style="font-size:24px; line-height:1.45; margin:10px 0 0; color:#BAC4EA;">Hotel networks built from mixed hardware. A new access point turning up (noted, you decide). Hidden networks. Anything you’ve told it to ignore. Routers and hotspots it doesn’t recognise.</p>
+</div>
+</div>
+</section>
+
+<section id="ble" class="slide deep" aria-roledescription="slide" aria-label="4 of 6">
+<p class="eyebrow rise" style="--i:0">03 · BLUETOOTH LE, UP CLOSE</p>
+<h2 class="title rise" style="--i:1">BLE: reading the advert</h2>
+<p class="lead rise" style="--i:2">Gadgets advertise on channels 37, 38 and 39. I scan passively, so nothing knows I’m there. The catch: names that only come back in a scan response, I never see.</p>
+<div class="rise" style="--i:3; display:flex; gap:12px; margin-top:22px;">
+<p class="mono" style="flex:none; white-space:nowrap; font-size:24px; margin:0; padding:10px 18px; border-radius:12px; background:#0E3340; color:#3DE8FF; border:3px solid #3DE8FF;">ADV_IND heard</p>
+<p class="mono" style="flex:none; white-space:nowrap; font-size:24px; margin:0; padding:10px 18px; border-radius:12px; background:#0E3340; color:#3DE8FF; border:3px solid #3DE8FF;">ADV_NONCONN_IND heard</p>
+<p class="mono" style="flex:none; white-space:nowrap; font-size:24px; margin:0; padding:10px 18px; border-radius:12px; background:#0E3340; color:#3DE8FF; border:3px solid #3DE8FF;">ADV_SCAN_IND heard</p>
+<p class="mono" style="flex:none; white-space:nowrap; font-size:24px; margin:0; padding:10px 18px; border-radius:12px; background:#2A2410; color:#FFD23F; border:3px solid #FFD23F;">AUX_ADV_IND · S3 only</p>
+<p class="mono" style="flex:none; white-space:nowrap; font-size:24px; margin:0; padding:10px 18px; border-radius:12px; background:#1B2357; color:#8A93BF; border:3px solid #3A4170;">SCAN_RSP missed</p>
+</div>
+<p class="mono rise" style="--i:4; font-size:24px; color:#9B8CFF; margin:20px 0 8px;">MOCK ADVERT · AN AIRTAG AWAY FROM ITS OWNER</p>
+<div class="rise" style="--i:4; display:flex; gap:12px;">
+<div style="width:200px; flex:none; background:#1B2357; border-radius:14px; padding:12px 14px; box-sizing:border-box;"><p class="mono" style="font-size:24px; margin:0; color:#8A93BF;">header</p><p class="mono" style="font-size:28px; margin:4px 0 0; color:#F6F3EA;">42 25</p></div>
+<div style="width:350px; flex:none; background:#1B2357; border-radius:14px; padding:12px 14px; box-sizing:border-box;"><p class="mono" style="font-size:24px; margin:0; color:#8A93BF;">AdvA · random</p><p class="mono" style="font-size:28px; margin:4px 0 0; color:#F6F3EA;">E3:9F:41:0A:77:5C</p></div>
+<div style="width:250px; flex:none; background:#1B2357; border-radius:14px; padding:12px 14px; box-sizing:border-box;"><p class="mono" style="font-size:24px; margin:0; color:#8A93BF;">AD · 01 flags</p><p class="mono" style="font-size:28px; margin:4px 0 0; color:#F6F3EA;">02 01 06</p></div>
+<div style="width:800px; flex:none; background:#3A3110; border-radius:14px; padding:12px 14px; box-sizing:border-box; border:3px solid #FFD23F;"><p class="mono" style="font-size:24px; margin:0; color:#FFD23F;">AD · FF manufacturer data · len 1E</p><p class="mono" style="font-size:28px; margin:4px 0 0; color:#F6F3EA;"><b class="c-yellow">4C 00</b> <b class="c-pink">12 19</b> 10 · 22-byte public key …</p></div>
+</div>
+<p class="rise" style="--i:4; font-size:24px; line-height:1.4; color:#BAC4EA; margin:12px 0 0;">Each AD field is length, type, data. I read 01 flags, 03 service list, 09 name, 16 service data and FF manufacturer data. <span class="c-yellow">4C 00</span> is Apple; <span class="c-pink">12 19</span> is Find My’s “I’m away from my owner” packet.</p>
+<div style="display:flex; gap:32px; margin-top:28px;">
+<div class="rise" style="--i:5; flex:1; background:#10163A; border-radius:24px; padding:26px 32px; box-sizing:border-box; border-left:8px solid #FF4FA3;">
+<h3 style="font-size:32px; font-weight:700; margin:0; color:#FF4FA3;">What gets flagged</h3>
+<p style="font-size:24px; line-height:1.45; margin:10px 0 0; color:#BAC4EA;">A tag that’s been with you for 20 minutes. A burst of fake pairing popups from new, close addresses. Camera glasses. Axon and other body cams. A Flipper Zero (service <span class="mono">0x3081</span>), as medium.</p>
+</div>
+<div class="rise" style="--i:6; flex:1; background:#10163A; border-radius:24px; padding:26px 32px; box-sizing:border-box; border-left:8px solid #3DE8FF;">
+<h3 style="font-size:32px; font-weight:700; margin:0; color:#3DE8FF;">What it lets go</h3>
+<p style="font-size:24px; line-height:1.45; margin:10px 0 0; color:#BAC4EA;">Tags sitting with their owners, and everyone’s phones: listed in SNIFF, nothing more. A room full of earbuds. Phones, whose addresses change every 15 minutes, so they never count as following.</p>
+</div>
+</div>
+</section>
+
+<section id="features" class="slide night" aria-roledescription="slide" aria-label="5 of 6">
+<p class="eyebrow rise" style="--i:0">04 · YOUR POCKET SPOTTER</p>
+<h2 class="title rise" style="--i:1">A fish that keeps watch</h2>
+<div style="display:flex; gap:64px; margin-top:40px;">
+<div style="width:800px; flex:none;">
+<div class="rise" style="--i:2; width:800px; background:#2A2F4F; border-radius:40px; padding:24px; box-sizing:border-box; border:3px solid #3A4170;">
+<div style="position:relative; width:752px; height:400px; overflow:hidden; border-radius:12px; background:#296DBD;">
+<div style="position:absolute; left:0; top:44px; width:660px; height:14px; background:#5AA2E6;"></div>
+<div style="position:absolute; left:0; top:300px; width:660px; height:60px; background:#184994;"></div>
+<div style="position:absolute; left:0; top:360px; width:660px; height:40px; background:#E7C384;"></div>
+<div style="position:absolute; left:20px; top:236px; width:140px; height:180px;">
+<svg aria-label="Ship's lantern standing in the sand" width="140" height="180" viewBox="0 0 140 180" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges"><rect x="50" y="0" width="40" height="10" fill="#7B7D7B"/><rect x="40" y="10" width="10" height="10" fill="#7B7D7B"/><rect x="90" y="10" width="10" height="10" fill="#7B7D7B"/><rect x="40" y="20" width="10" height="10" fill="#7B7D7B"/><rect x="90" y="20" width="10" height="10" fill="#7B7D7B"/><rect x="50" y="30" width="10" height="10" fill="#7B7D7B"/><rect x="60" y="30" width="20" height="10" fill="#E7B629"/><rect x="80" y="30" width="10" height="10" fill="#7B7D7B"/><rect x="50" y="40" width="40" height="10" fill="#393018"/><rect x="40" y="50" width="60" height="10" fill="#393018"/><rect x="110" y="50" width="10" height="10" fill="#105152"/><rect x="20" y="60" width="100" height="10" fill="#E7B629"/><rect x="120" y="60" width="10" height="10" fill="#298A39"/><rect x="20" y="70" width="10" height="10" fill="#393018"/><rect x="30" y="70" width="80" height="10" fill="#101839"/><rect x="110" y="70" width="10" height="10" fill="#393018"/><rect x="120" y="70" width="10" height="10" fill="#298A39"/><rect x="20" y="80" width="10" height="10" fill="#393018"/><rect x="30" y="80" width="10" height="10" fill="#4A5D8C"/><rect x="40" y="80" width="10" height="10" fill="#393018"/><rect x="50" y="80" width="40" height="10" fill="#101839"/><rect x="90" y="80" width="10" height="10" fill="#393018"/><rect x="100" y="80" width="10" height="10" fill="#4A5D8C"/><rect x="110" y="80" width="10" height="10" fill="#393018"/><rect x="20" y="90" width="10" height="10" fill="#298A39"/><rect x="30" y="90" width="10" height="10" fill="#4A5D8C"/><rect x="40" y="90" width="10" height="10" fill="#393018"/><rect x="50" y="90" width="40" height="10" fill="#101839"/><rect x="90" y="90" width="10" height="10" fill="#393018"/><rect x="100" y="90" width="10" height="10" fill="#4A5D8C"/><rect x="110" y="90" width="10" height="10" fill="#393018"/><rect x="20" y="100" width="10" height="10" fill="#393018"/><rect x="30" y="100" width="10" height="10" fill="#298A39"/><rect x="40" y="100" width="10" height="10" fill="#105152"/><rect x="50" y="100" width="40" height="10" fill="#101839"/><rect x="90" y="100" width="10" height="10" fill="#393018"/><rect x="100" y="100" width="10" height="10" fill="#4A5D8C"/><rect x="110" y="100" width="10" height="10" fill="#393018"/><rect x="20" y="110" width="10" height="10" fill="#393018"/><rect x="30" y="110" width="10" height="10" fill="#4A5D8C"/><rect x="40" y="110" width="10" height="10" fill="#393018"/><rect x="50" y="110" width="10" height="10" fill="#298A39"/><rect x="60" y="110" width="10" height="10" fill="#105152"/><rect x="70" y="110" width="20" height="10" fill="#101839"/><rect x="90" y="110" width="10" height="10" fill="#393018"/><rect x="100" y="110" width="10" height="10" fill="#4A5D8C"/><rect x="110" y="110" width="10" height="10" fill="#393018"/><rect x="120" y="110" width="10" height="10" fill="#105152"/><rect x="20" y="120" width="10" height="10" fill="#393018"/><rect x="30" y="120" width="10" height="10" fill="#4A5D8C"/><rect x="40" y="120" width="10" height="10" fill="#393018"/><rect x="50" y="120" width="20" height="10" fill="#101839"/><rect x="70" y="120" width="10" height="10" fill="#298A39"/><rect x="80" y="120" width="10" height="10" fill="#105152"/><rect x="90" y="120" width="10" height="10" fill="#393018"/><rect x="100" y="120" width="10" height="10" fill="#4A5D8C"/><rect x="110" y="120" width="10" height="10" fill="#298A39"/><rect x="20" y="130" width="10" height="10" fill="#393018"/><rect x="30" y="130" width="60" height="10" fill="#101839"/><rect x="90" y="130" width="10" height="10" fill="#298A39"/><rect x="100" y="130" width="10" height="10" fill="#105152"/><rect x="110" y="130" width="10" height="10" fill="#393018"/><rect x="20" y="140" width="100" height="10" fill="#E7B629"/><rect x="10" y="150" width="10" height="10" fill="#105152"/><rect x="30" y="150" width="80" height="10" fill="#393018"/><rect x="120" y="150" width="10" height="10" fill="#298A39"/><rect x="0" y="160" width="20" height="10" fill="#298A39"/><rect x="20" y="160" width="100" height="10" fill="#393018"/><rect x="120" y="160" width="10" height="10" fill="#105152"/><rect x="130" y="160" width="10" height="10" fill="#298A39"/><rect x="0" y="170" width="10" height="10" fill="#298A39"/><rect x="10" y="170" width="10" height="10" fill="#105152"/><rect x="120" y="170" width="10" height="10" fill="#298A39"/><rect x="130" y="170" width="10" height="10" fill="#105152"/></svg>
+</div>
+<div class="flash" style="position:absolute; left:20px; top:236px; width:140px; height:180px;">
+<svg data-alt="decorative" width="140" height="180" viewBox="0 0 140 180" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges"><rect x="50" y="0" width="40" height="10" fill="#7B7D7B"/><rect x="40" y="10" width="10" height="10" fill="#7B7D7B"/><rect x="90" y="10" width="10" height="10" fill="#7B7D7B"/><rect x="40" y="20" width="10" height="10" fill="#7B7D7B"/><rect x="90" y="20" width="10" height="10" fill="#7B7D7B"/><rect x="50" y="30" width="10" height="10" fill="#7B7D7B"/><rect x="60" y="30" width="20" height="10" fill="#E7B629"/><rect x="80" y="30" width="10" height="10" fill="#7B7D7B"/><rect x="50" y="40" width="40" height="10" fill="#393018"/><rect x="40" y="50" width="60" height="10" fill="#393018"/><rect x="110" y="50" width="10" height="10" fill="#105152"/><rect x="20" y="60" width="100" height="10" fill="#E7B629"/><rect x="120" y="60" width="10" height="10" fill="#298A39"/><rect x="20" y="70" width="10" height="10" fill="#393018"/><rect x="30" y="70" width="80" height="10" fill="#FF0000"/><rect x="110" y="70" width="10" height="10" fill="#393018"/><rect x="120" y="70" width="10" height="10" fill="#298A39"/><rect x="20" y="80" width="10" height="10" fill="#393018"/><rect x="30" y="80" width="10" height="10" fill="#FF0000"/><rect x="40" y="80" width="10" height="10" fill="#393018"/><rect x="50" y="80" width="40" height="10" fill="#FF0000"/><rect x="90" y="80" width="10" height="10" fill="#393018"/><rect x="100" y="80" width="10" height="10" fill="#FF0000"/><rect x="110" y="80" width="10" height="10" fill="#393018"/><rect x="20" y="90" width="10" height="10" fill="#298A39"/><rect x="30" y="90" width="10" height="10" fill="#FF0000"/><rect x="40" y="90" width="10" height="10" fill="#393018"/><rect x="50" y="90" width="10" height="10" fill="#FF0000"/><rect x="60" y="90" width="20" height="10" fill="#FFE75A"/><rect x="80" y="90" width="10" height="10" fill="#FF0000"/><rect x="90" y="90" width="10" height="10" fill="#393018"/><rect x="100" y="90" width="10" height="10" fill="#FF0000"/><rect x="110" y="90" width="10" height="10" fill="#393018"/><rect x="20" y="100" width="10" height="10" fill="#393018"/><rect x="30" y="100" width="10" height="10" fill="#298A39"/><rect x="40" y="100" width="10" height="10" fill="#105152"/><rect x="50" y="100" width="10" height="10" fill="#FF0000"/><rect x="60" y="100" width="20" height="10" fill="#FFE75A"/><rect x="80" y="100" width="10" height="10" fill="#FF0000"/><rect x="90" y="100" width="10" height="10" fill="#393018"/><rect x="100" y="100" width="10" height="10" fill="#FF0000"/><rect x="110" y="100" width="10" height="10" fill="#393018"/><rect x="20" y="110" width="10" height="10" fill="#393018"/><rect x="30" y="110" width="10" height="10" fill="#FF0000"/><rect x="40" y="110" width="10" height="10" fill="#393018"/><rect x="50" y="110" width="10" height="10" fill="#298A39"/><rect x="60" y="110" width="10" height="10" fill="#105152"/><rect x="70" y="110" width="10" height="10" fill="#FFE75A"/><rect x="80" y="110" width="10" height="10" fill="#FF0000"/><rect x="90" y="110" width="10" height="10" fill="#393018"/><rect x="100" y="110" width="10" height="10" fill="#FF0000"/><rect x="110" y="110" width="10" height="10" fill="#393018"/><rect x="120" y="110" width="10" height="10" fill="#105152"/><rect x="20" y="120" width="10" height="10" fill="#393018"/><rect x="30" y="120" width="10" height="10" fill="#FF0000"/><rect x="40" y="120" width="10" height="10" fill="#393018"/><rect x="50" y="120" width="20" height="10" fill="#FF0000"/><rect x="70" y="120" width="10" height="10" fill="#298A39"/><rect x="80" y="120" width="10" height="10" fill="#105152"/><rect x="90" y="120" width="10" height="10" fill="#393018"/><rect x="100" y="120" width="10" height="10" fill="#FF0000"/><rect x="110" y="120" width="10" height="10" fill="#298A39"/><rect x="20" y="130" width="10" height="10" fill="#393018"/><rect x="30" y="130" width="60" height="10" fill="#FF0000"/><rect x="90" y="130" width="10" height="10" fill="#298A39"/><rect x="100" y="130" width="10" height="10" fill="#105152"/><rect x="110" y="130" width="10" height="10" fill="#393018"/><rect x="20" y="140" width="100" height="10" fill="#E7B629"/><rect x="10" y="150" width="10" height="10" fill="#105152"/><rect x="30" y="150" width="80" height="10" fill="#393018"/><rect x="120" y="150" width="10" height="10" fill="#298A39"/><rect x="0" y="160" width="20" height="10" fill="#298A39"/><rect x="20" y="160" width="100" height="10" fill="#393018"/><rect x="120" y="160" width="10" height="10" fill="#105152"/><rect x="130" y="160" width="10" height="10" fill="#298A39"/><rect x="0" y="170" width="10" height="10" fill="#298A39"/><rect x="10" y="170" width="10" height="10" fill="#105152"/><rect x="120" y="170" width="10" height="10" fill="#298A39"/><rect x="130" y="170" width="10" height="10" fill="#105152"/></svg>
+</div>
+<div class="swim" style="position:absolute; left:230px; top:100px; width:224px; height:220px;">
+<p style="position:absolute; left:120px; top:0px; width:56px; margin:0; font-size:48px; font-weight:700; line-height:1; text-align:center; color:#E8263C; background:#F6F3EA; border-radius:8px; padding:4px 0;">!</p>
+<div style="position:absolute; left:0px; top:66px; width:224px; height:154px;">
+<svg aria-label="Pixel-art fish darting, alarmed" width="224" height="154" viewBox="0 0 224 154" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges"><rect x="105" y="7" width="14" height="7" fill="#E75118"/><rect x="105" y="14" width="21" height="7" fill="#E75118"/><rect x="98" y="21" width="28" height="7" fill="#E75118"/><rect x="126" y="21" width="21" height="7" fill="#FF8E29"/><rect x="0" y="28" width="14" height="7" fill="#E75118"/><rect x="91" y="28" width="7" height="7" fill="#E75118"/><rect x="98" y="28" width="77" height="7" fill="#FF8E29"/><rect x="0" y="35" width="21" height="7" fill="#E75118"/><rect x="84" y="35" width="105" height="7" fill="#FF8E29"/><rect x="0" y="42" width="28" height="7" fill="#E75118"/><rect x="77" y="42" width="84" height="7" fill="#FF8E29"/><rect x="161" y="42" width="21" height="7" fill="#000000"/><rect x="182" y="42" width="14" height="7" fill="#FF8E29"/><rect x="7" y="49" width="28" height="7" fill="#E75118"/><rect x="70" y="49" width="84" height="7" fill="#FF8E29"/><rect x="154" y="49" width="21" height="7" fill="#000000"/><rect x="175" y="49" width="7" height="7" fill="#FFFFFF"/><rect x="182" y="49" width="7" height="7" fill="#000000"/><rect x="189" y="49" width="14" height="7" fill="#FF8E29"/><rect x="7" y="56" width="14" height="7" fill="#E75118"/><rect x="21" y="56" width="7" height="7" fill="#FF8E29"/><rect x="28" y="56" width="14" height="7" fill="#E75118"/><rect x="70" y="56" width="84" height="7" fill="#FF8E29"/><rect x="154" y="56" width="35" height="7" fill="#000000"/><rect x="189" y="56" width="14" height="7" fill="#FF8E29"/><rect x="14" y="63" width="14" height="7" fill="#E75118"/><rect x="28" y="63" width="7" height="7" fill="#FF8E29"/><rect x="35" y="63" width="21" height="7" fill="#E75118"/><rect x="63" y="63" width="91" height="7" fill="#FF8E29"/><rect x="154" y="63" width="35" height="7" fill="#000000"/><rect x="189" y="63" width="21" height="7" fill="#FF8E29"/><rect x="21" y="70" width="42" height="7" fill="#E75118"/><rect x="63" y="70" width="98" height="7" fill="#FF8E29"/><rect x="161" y="70" width="21" height="7" fill="#000000"/><rect x="182" y="70" width="28" height="7" fill="#FF8E29"/><rect x="21" y="77" width="42" height="7" fill="#E75118"/><rect x="63" y="77" width="42" height="7" fill="#FF8E29"/><rect x="105" y="77" width="7" height="7" fill="#E75118"/><rect x="112" y="77" width="98" height="7" fill="#FF8E29"/><rect x="14" y="84" width="14" height="7" fill="#E75118"/><rect x="28" y="84" width="7" height="7" fill="#FF8E29"/><rect x="35" y="84" width="21" height="7" fill="#E75118"/><rect x="63" y="84" width="35" height="7" fill="#FF8E29"/><rect x="98" y="84" width="21" height="7" fill="#E75118"/><rect x="119" y="84" width="42" height="7" fill="#FF8E29"/><rect x="161" y="84" width="14" height="7" fill="#FF41A5"/><rect x="175" y="84" width="21" height="7" fill="#FF8E29"/><rect x="196" y="84" width="14" height="7" fill="#000000"/><rect x="7" y="91" width="14" height="7" fill="#E75118"/><rect x="21" y="91" width="7" height="7" fill="#FF8E29"/><rect x="28" y="91" width="14" height="7" fill="#E75118"/><rect x="70" y="91" width="28" height="7" fill="#FF8E29"/><rect x="98" y="91" width="28" height="7" fill="#E75118"/><rect x="126" y="91" width="35" height="7" fill="#FF8E29"/><rect x="161" y="91" width="14" height="7" fill="#FF41A5"/><rect x="175" y="91" width="28" height="7" fill="#FF8E29"/><rect x="7" y="98" width="28" height="7" fill="#E75118"/><rect x="70" y="98" width="7" height="7" fill="#FF8E29"/><rect x="77" y="98" width="28" height="7" fill="#FFCB7B"/><rect x="105" y="98" width="14" height="7" fill="#E75118"/><rect x="119" y="98" width="77" height="7" fill="#FFCB7B"/><rect x="196" y="98" width="7" height="7" fill="#FF8E29"/><rect x="0" y="105" width="28" height="7" fill="#E75118"/><rect x="77" y="105" width="7" height="7" fill="#FF8E29"/><rect x="84" y="105" width="105" height="7" fill="#FFCB7B"/><rect x="189" y="105" width="7" height="7" fill="#FF8E29"/><rect x="0" y="112" width="21" height="7" fill="#E75118"/><rect x="84" y="112" width="7" height="7" fill="#FF8E29"/><rect x="91" y="112" width="91" height="7" fill="#FFCB7B"/><rect x="182" y="112" width="7" height="7" fill="#FF8E29"/><rect x="0" y="119" width="14" height="7" fill="#E75118"/><rect x="98" y="119" width="7" height="7" fill="#FF8E29"/><rect x="105" y="119" width="63" height="7" fill="#FFCB7B"/><rect x="168" y="119" width="7" height="7" fill="#FF8E29"/><rect x="126" y="126" width="21" height="7" fill="#FF8E29"/><rect x="119" y="133" width="21" height="7" fill="#E75118"/><rect x="126" y="140" width="7" height="7" fill="#E75118"/></svg>
+</div>
+</div>
+<div style="position:absolute; left:0; top:0; width:660px; height:44px; background:#E8263C; box-sizing:border-box; padding:4px 14px;">
+<p class="mono" style="font-size:28px; margin:0; color:#F6F3EA;">ALERT, 7 tags</p>
+<p class="mono" style="position:absolute; right:14px; top:4px; font-size:28px; margin:0; color:#F6F3EA;">87%</p>
+</div>
+<div style="position:absolute; left:662px; top:0; width:90px; height:100px; background:#393C4A;"><div style="position:absolute; left:10px; top:15px; width:70px; height:70px;"><svg data-alt="decorative" width="70" height="70" viewBox="0 0 70 70" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges"><rect x="14" y="0" width="28" height="7" fill="#FFFFFF"/><rect x="7" y="7" width="14" height="7" fill="#FFFFFF"/><rect x="35" y="7" width="14" height="7" fill="#FFFFFF"/><rect x="0" y="14" width="14" height="7" fill="#FFFFFF"/><rect x="42" y="14" width="14" height="7" fill="#FFFFFF"/><rect x="0" y="21" width="7" height="7" fill="#FFFFFF"/><rect x="49" y="21" width="7" height="7" fill="#FFFFFF"/><rect x="0" y="28" width="7" height="7" fill="#FFFFFF"/><rect x="49" y="28" width="7" height="7" fill="#FFFFFF"/><rect x="0" y="35" width="14" height="7" fill="#FFFFFF"/><rect x="42" y="35" width="14" height="7" fill="#FFFFFF"/><rect x="7" y="42" width="14" height="7" fill="#FFFFFF"/><rect x="35" y="42" width="21" height="7" fill="#FFFFFF"/><rect x="14" y="49" width="49" height="7" fill="#FFFFFF"/><rect x="49" y="56" width="21" height="7" fill="#FFFFFF"/><rect x="56" y="63" width="14" height="7" fill="#FFFFFF"/></svg></div></div>
+<div style="position:absolute; left:662px; top:100px; width:90px; height:100px; background:#E8263C;"><div style="position:absolute; left:10px; top:15px; width:70px; height:70px;"><svg data-alt="decorative" width="70" height="70" viewBox="0 0 70 70" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges"><rect x="28" y="0" width="14" height="7" fill="#FFFFFF"/><rect x="21" y="7" width="28" height="7" fill="#FFFFFF"/><rect x="14" y="14" width="42" height="7" fill="#FFFFFF"/><rect x="14" y="21" width="42" height="7" fill="#FFFFFF"/><rect x="14" y="28" width="42" height="7" fill="#FFFFFF"/><rect x="7" y="35" width="56" height="7" fill="#FFFFFF"/><rect x="7" y="42" width="56" height="7" fill="#FFFFFF"/><rect x="0" y="49" width="70" height="7" fill="#FFFFFF"/><rect x="28" y="63" width="14" height="7" fill="#FFFFFF"/></svg></div></div>
+<div style="position:absolute; left:662px; top:200px; width:90px; height:100px; background:#393C4A;"><div style="position:absolute; left:10px; top:15px; width:70px; height:70px;"><svg data-alt="decorative" width="70" height="70" viewBox="0 0 70 70" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges"><rect x="28" y="0" width="14" height="7" fill="#FFFFFF"/><rect x="7" y="7" width="7" height="7" fill="#FFFFFF"/><rect x="21" y="7" width="28" height="7" fill="#FFFFFF"/><rect x="56" y="7" width="7" height="7" fill="#FFFFFF"/><rect x="14" y="14" width="42" height="7" fill="#FFFFFF"/><rect x="7" y="21" width="21" height="7" fill="#FFFFFF"/><rect x="42" y="21" width="21" height="7" fill="#FFFFFF"/><rect x="0" y="28" width="21" height="7" fill="#FFFFFF"/><rect x="49" y="28" width="21" height="7" fill="#FFFFFF"/><rect x="0" y="35" width="21" height="7" fill="#FFFFFF"/><rect x="49" y="35" width="21" height="7" fill="#FFFFFF"/><rect x="7" y="42" width="21" height="7" fill="#FFFFFF"/><rect x="42" y="42" width="21" height="7" fill="#FFFFFF"/><rect x="14" y="49" width="42" height="7" fill="#FFFFFF"/><rect x="7" y="56" width="7" height="7" fill="#FFFFFF"/><rect x="21" y="56" width="28" height="7" fill="#FFFFFF"/><rect x="56" y="56" width="7" height="7" fill="#FFFFFF"/><rect x="28" y="63" width="14" height="7" fill="#FFFFFF"/></svg></div></div>
+<div style="position:absolute; left:662px; top:300px; width:90px; height:100px; background:#393C4A;"><div style="position:absolute; left:10px; top:15px; width:70px; height:70px;"><svg data-alt="decorative" width="70" height="70" viewBox="0 0 70 70" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges"><rect x="7" y="0" width="14" height="7" fill="#FFFFFF"/><rect x="49" y="0" width="14" height="7" fill="#FFFFFF"/><rect x="0" y="7" width="28" height="7" fill="#FFFFFF"/><rect x="42" y="7" width="28" height="7" fill="#FFFFFF"/><rect x="0" y="14" width="70" height="7" fill="#FFFFFF"/><rect x="0" y="21" width="70" height="7" fill="#FFFFFF"/><rect x="0" y="28" width="70" height="7" fill="#FFFFFF"/><rect x="7" y="35" width="56" height="7" fill="#FFFFFF"/><rect x="14" y="42" width="42" height="7" fill="#FFFFFF"/><rect x="21" y="49" width="28" height="7" fill="#FFFFFF"/><rect x="28" y="56" width="14" height="7" fill="#FFFFFF"/></svg></div></div>
+</div>
+</div>
+<p class="rise" style="--i:3; font-size:24px; line-height:1.4; color:#BAC4EA; margin:20px 0 0;">This is the real screen mid-alert: red bell, a fish with a “!”, and the lantern flashing.</p>
+</div>
+<div style="flex:1; display:flex; flex-direction:column; gap:22px;">
+<div class="rise" style="--i:2; display:flex; gap:24px;"><div style="width:20px; height:72px; flex:none; border-radius:10px; background:#3DE8FF;"></div><div><h3 style="font-size:32px; font-weight:700; margin:0; color:#F6F3EA;">Moods</h3><p style="font-size:24px; line-height:1.4; margin:6px 0 0; color:#BAC4EA;">Calm, it swims. Something new, it stops and stares with a “?”. An alert, and it darts about with a “!”.</p></div></div>
+<div class="rise" style="--i:3; display:flex; gap:24px;"><div style="width:20px; height:72px; flex:none; border-radius:10px; background:#FFD23F;"></div><div><h3 style="font-size:32px; font-weight:700; margin:0; color:#F6F3EA;">Two alert tiers</h3><p style="font-size:24px; line-height:1.4; margin:6px 0 0; color:#BAC4EA;"><span class="c-yellow">Amber</span>: might be filming you, like a doorbell cam. <span class="c-pink">Red</span>: police kit, plate readers, camera glasses, or a tag that won’t leave you alone.</p></div></div>
+<div class="rise" style="--i:4; display:flex; gap:24px;"><div style="width:20px; height:72px; flex:none; border-radius:10px; background:#FF4FA3;"></div><div><h3 style="font-size:32px; font-weight:700; margin:0; color:#F6F3EA;">SNIFF and ALERT</h3><p style="font-size:24px; line-height:1.4; margin:6px 0 0; color:#BAC4EA;">Everything it hears on 2.4 GHz, and just what matters. Hold a row for what it is, why it matched, and the raw packet.</p></div></div>
+<div class="rise" style="--i:5; display:flex; gap:24px;"><div style="width:20px; height:72px; flex:none; border-radius:10px; background:#FF8A3D;"></div><div><h3 style="font-size:32px; font-weight:700; margin:0; color:#F6F3EA;">Surveillance mode</h3><p style="font-size:24px; line-height:1.4; margin:6px 0 0; color:#BAC4EA;">Dim all day to save the battery, then a “CAUGHT!” card when something bites.</p></div></div>
+<div class="rise" style="--i:6; display:flex; gap:24px;"><div style="width:20px; height:72px; flex:none; border-radius:10px; background:#9B8CFF;"></div><div><h3 style="font-size:32px; font-weight:700; margin:0; color:#F6F3EA;">Quiet in a crowd</h3><p style="font-size:24px; line-height:1.4; margin:6px 0 0; color:#BAC4EA;">It used to panic at conferences. Earbud crowds and hotel Wi-Fi don’t set it off any more, and it ignores your own stuff if you ask.</p></div></div>
+</div>
+</div>
+</section>
+
+<section id="fishing" class="slide deep" aria-roledescription="slide" aria-label="6 of 6">
+<p class="eyebrow rise" style="--i:0">05 · YOUR TURN</p>
+<h2 class="title rise" style="--i:1">Go fishing</h2>
+<div style="display:flex; gap:64px; margin-top:48px;">
+<div style="width:1000px; flex:none; display:flex; flex-direction:column; gap:26px;">
+<div class="rise" style="--i:2; display:flex; gap:28px; align-items:center;"><div style="width:72px; height:72px; flex:none; border-radius:50%; background:#3DE8FF; display:flex; align-items:center; justify-content:center;"><p style="font-size:32px; font-weight:700; margin:0; color:#0B1026;">1</p></div><p style="font-size:32px; line-height:1.3; margin:0; color:#F6F3EA;">Take the tour: SETTINGS → <b class="c-cyan">Take the tour</b>.</p></div>
+<div class="rise" style="--i:3; display:flex; gap:28px; align-items:center;"><div style="width:72px; height:72px; flex:none; border-radius:50%; background:#FFD23F; display:flex; align-items:center; justify-content:center;"><p style="font-size:32px; font-weight:700; margin:0; color:#0B1026;">2</p></div><p style="font-size:32px; line-height:1.3; margin:0; color:#F6F3EA;">Open <b class="c-yellow">SNIFF</b>. Find three devices around you.</p></div>
+<div class="rise" style="--i:4; display:flex; gap:28px; align-items:center;"><div style="width:72px; height:72px; flex:none; border-radius:50%; background:#FF4FA3; display:flex; align-items:center; justify-content:center;"><p style="font-size:32px; font-weight:700; margin:0; color:#0B1026;">3</p></div><p style="font-size:32px; line-height:1.3; margin:0; color:#F6F3EA;">Hold <b class="c-pink">TOP</b> on one. Why did it match? Read its packet.</p></div>
+<div class="rise" style="--i:5; display:flex; gap:28px; align-items:center;"><div style="width:72px; height:72px; flex:none; border-radius:50%; background:#FF8A3D; display:flex; align-items:center; justify-content:center;"><p style="font-size:32px; font-weight:700; margin:0; color:#0B1026;">4</p></div><p style="font-size:32px; line-height:1.3; margin:0; color:#F6F3EA;">Bell gone <b class="c-orange">amber or red</b>? Tell the room what you caught.</p></div>
+<div class="rise" style="--i:6; display:flex; gap:28px; align-items:center;"><div style="width:72px; height:72px; flex:none; border-radius:50%; background:#9B8CFF; display:flex; align-items:center; justify-content:center;"><p style="font-size:32px; font-weight:700; margin:0; color:#0B1026;">5</p></div><p style="font-size:32px; line-height:1.3; margin:0; color:#F6F3EA;">Tap the heart and feed your pet. You earned it.</p></div>
+</div>
+<div style="flex:1; position:relative; height:640px;">
+<div class="rise" style="--i:4; background:#10163A; border-radius:28px; padding:36px; box-sizing:border-box; border:4px solid #FF4FA3;">
+<p class="mono" style="font-size:24px; margin:0; color:#FF4FA3;">LIMITS</p>
+<h3 style="font-size:44px; font-weight:700; margin:8px 0 0; color:#F6F3EA;">No catch ≠ all clear</h3>
+<p style="font-size:24px; line-height:1.45; margin:16px 0 0; color:#BAC4EA;">My honest caveat: it can’t hear Classic Bluetooth (where most card skimmers live), 5 GHz Wi-Fi, wired or cellular cameras, or IMSI catchers. A quiet fish means nothing it recognises is nearby. Not that nothing is.</p>
+</div>
+<div style="position:absolute; left:120px; top:470px; width:320px; height:150px;">
+<div class="ring" style="--i:0; left:50px; top:96px; width:220px; height:44px; border-width:4px;"></div>
+<div class="ring pink" style="--i:2; left:50px; top:96px; width:220px; height:44px; border-width:4px;"></div>
+<div class="bob" style="position:absolute; left:125px; top:20px; width:70px; height:90px;">
+<svg aria-label="Red and white fishing bobber" width="70" height="90" viewBox="0 0 70 90" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges"><rect x="30" y="0" width="10" height="10" fill="#7B7D7B"/><rect x="20" y="10" width="30" height="10" fill="#FF0000"/><rect x="10" y="20" width="20" height="10" fill="#FF0000"/><rect x="30" y="20" width="10" height="10" fill="#FFFFFF"/><rect x="40" y="20" width="20" height="10" fill="#FF0000"/><rect x="0" y="30" width="70" height="10" fill="#FF0000"/><rect x="0" y="40" width="70" height="10" fill="#FFFFFF"/><rect x="10" y="50" width="50" height="10" fill="#FFFFFF"/><rect x="20" y="60" width="30" height="10" fill="#FFFFFF"/><rect x="30" y="70" width="10" height="10" fill="#7B7D7B"/><rect x="30" y="80" width="10" height="10" fill="#7B7D7B"/></svg>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+</main>
+<div id="notes" aria-label="Speaker notes"></div>
+<div id="hud">
+<a href="../">← Fish &amp; Chips workshop</a>
+<span id="count"></span>
+<span><button id="btn-notes" type="button" aria-pressed="false">S notes</button><button id="btn-full" type="button">F fullscreen</button></span>
+</div>
+<script>
+(function () {
+  var slides = Array.prototype.slice.call(document.querySelectorAll(".slide"));
+  var notes = ["<p><b>Start with a question:</b> who walked past a camera on the way here? A tracker? You can’t see them, but they never stop talking on the radio.</p><ul><li>fish-n-chips is an ESP32-S3 board with a small screen. It listens to Bluetooth LE and 2.4 GHz Wi-Fi.</li><li>It knows trackers, cameras, body cams, drones and hacking tools by what they broadcast, and it tells you through a fish (or a cat, if you’d rather).</li><li>It never connects to anything it watches.</li></ul><p><b>Hand the boards out now</b> so people have the fish in front of them while I talk.</p>","<p><b>The whole point:</b> radios are noisy on purpose. Phones, tags and cameras advertise so other things can find them. I read those adverts and never answer.</p><ul><li>The byte strip is a real advert shape. The sweep is what the board does all day, hundreds of times a minute.</li><li><b>Fingerprint:</b> the device says what it is: a company ID, a service code, a network name.</li><li><b>Maker prefix:</b> the first half of a MAC address is bought from the IEEE, so it gives away the manufacturer.</li><li><b>Behaviour:</b> some things only show up over time, like a tracker that keeps turning up wherever you go.</li></ul><p>Ask the room which of these a clever device could fake. Names and addresses can be faked, which is why behaviour matters.</p>","<p><b>The thing that trips everyone up:</b> the board doesn’t sniff raw frames. The ESP32’s scan does the sniffing and gives me a summary per access point: name, BSSID, channel, signal and security.</p><ul><li>Walk through the beacon left to right. The <b>BSSID</b>’s first three bytes are the maker, bought from the IEEE. B4:1E:52 is Flock Safety.</li><li>The <b>SSID</b> element is the network name. Flock cameras use Flock- plus six characters.</li><li><b>DS</b> gives the channel, <b>RSN</b> says it’s locked. No RSN and no privacy bit means open.</li><li>Signal strength isn’t in the frame at all: the radio measures it.</li></ul><p><b>My caveat:</b> the scan is active, so the board sends broadcast probe requests. It never connects to anything, and there’s no monitor mode yet, so no deauth floods and no client devices. That’s the next job.</p>","<p><b>Worth saying, because it confuses people:</b> passive scanning (listening about 60% of the time, never sending a scan request) means I only hear what devices volunteer. Active scanning would ask for more (a scan response, often with the name), but then I’m transmitting.</p><ul><li>The <b>chips</b> are the advert types. The common three carry a payload I can read. Extended adverts (BLE 5, including long range) only work on the S3.</li><li>The <b>AdvA</b> is the device’s address. Most are random and rotate, which is why “same address for 20 minutes” is such a strong signal for a tag.</li><li>The <b>manufacturer data</b> starts with a company ID, little-endian. 4C 00 is Apple.</li><li>Type 12, length 19 is the Find My offline-finding packet with the full public key. AirTags send it once they’re separated from their owner, but so do offline iPhones, so it’s information, not an alarm.</li></ul><p><b>My caveat:</b> Classic Bluetooth is invisible to it, and that’s where most card skimmers live.</p>","<p><b>Get people looking at their own boards</b> for this one.</p><ul><li><b>Moods:</b> the pet is the dashboard. Calm, curious, alarmed.</li><li><b>Two tiers:</b> amber is worth knowing (a home camera). Red is worth worrying about (police gear, plate readers, glasses that film, a tracker on you).</li><li><b>SNIFF and ALERT:</b> SNIFF is what it hears on 2.4 GHz; ALERT is only what matters. Holding top on a row explains the match and shows the packet.</li><li><b>Surveillance mode:</b> the all-day mode. Dim until something’s caught.</li><li><b>Quiet in a crowd:</b> I tuned this after a conference where it wouldn’t stop alarming at earbuds and the hotel Wi-Fi.</li></ul>","<p><b>About 15 minutes.</b> Pairs work best: one holds the board, one reads the screen.</p><ol><li>The built-in tour teaches the two buttons and what the colours mean, and ends with picking a fish or a cat.</li><li>SNIFF lists what the board hears on 2.4 GHz. Most rows are phones and earbuds; the matched ones get an icon and a coloured bar.</li><li>Holding top on a row opens “What is this?”: the rule that matched, how sure it is, and the raw advert with the matching bytes in yellow.</li><li>Collect the room’s catches on the whiteboard. Doorbell cams and trackers are the usual haul.</li><li>Finish with the fun bit: feeding the pet.</li></ol><p><b>Ground rule:</b> we only listen. Nobody pokes at someone else’s kit.</p><p><b>Close on the limits:</b> a quiet screen isn’t an all-clear. It only knows what it can hear.</p>"];
+  var stage = document.getElementById("stage"), count = document.getElementById("count");
+  var box = document.getElementById("notes"), btnNotes = document.getElementById("btn-notes");
+  var cur = 0;
+
+  function fit() {
+    var s = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+    stage.style.transform = "scale(" + s + ") translate(-50%, -50%)";
+  }
+  function show(i) {
+    cur = Math.max(0, Math.min(slides.length - 1, i));
+    slides.forEach(function (el, k) { el.classList.toggle("active", k === cur); });
+    count.textContent = (cur + 1) + " / " + slides.length + "  ·  ← → to move";
+    box.innerHTML = notes[cur];
+    if (location.hash !== "#" + (cur + 1)) history.replaceState(null, "", "#" + (cur + 1));
+  }
+  function toggleNotes() {
+    var on = box.classList.toggle("show");
+    btnNotes.setAttribute("aria-pressed", on ? "true" : "false");
+  }
+  function full() {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+  }
+
+  document.addEventListener("keydown", function (e) {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    var k = e.key;
+    if (k === "ArrowRight" || k === "PageDown" || k === " ") { show(cur + 1); e.preventDefault(); }
+    else if (k === "ArrowLeft" || k === "PageUp") { show(cur - 1); e.preventDefault(); }
+    else if (k === "Home") show(0);
+    else if (k === "End") show(slides.length - 1);
+    else if (k === "s" || k === "S") toggleNotes();
+    else if (k === "f" || k === "F") full();
+  });
+  stage.addEventListener("click", function (e) { show(cur + (e.clientX > window.innerWidth / 2 ? 1 : -1)); });
+  var x0 = null;
+  document.addEventListener("touchstart", function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+  document.addEventListener("touchend", function (e) {
+    if (x0 === null) return;
+    var dx = e.changedTouches[0].clientX - x0;
+    if (Math.abs(dx) > 40) show(cur + (dx < 0 ? 1 : -1));
+    x0 = null;
+  });
+  btnNotes.addEventListener("click", toggleNotes);
+  document.getElementById("btn-full").addEventListener("click", full);
+  window.addEventListener("resize", fit);
+
+  fit();
+  var n = parseInt(location.hash.slice(1), 10);
+  show(n > 0 ? n - 1 : 0);
+})();
+</script>
+</body>
+</html>
