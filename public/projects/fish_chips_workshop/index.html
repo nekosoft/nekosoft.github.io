@@ -114,6 +114,12 @@ h1,h2,h3{font-family:var(--head);font-weight:700;line-height:1.15;margin:0}
 .makers figcaption{font-size:16px;color:var(--soft);margin-top:8px}
 .credit{font-size:13px;color:var(--soft);margin:6px 0 0}
 
+/* Links along the top, like the slides' bar: stays put while you scroll. */
+.topnav{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--ink);margin:-40px 0 28px;padding:10px 0;display:flex;justify-content:center;gap:4px 22px;flex-wrap:wrap;font-size:16px}
+.topnav a{text-decoration:none;white-space:nowrap}
+.topnav a:hover{text-decoration:underline}
+.topnav .main{font-weight:600}
+.section,#events{scroll-margin-top:64px}
 footer{border-top:2px solid var(--ink);padding-top:14px;font-size:15px;color:var(--soft)}
 
 @media(max-width:860px){
@@ -127,6 +133,8 @@ footer{border-top:2px solid var(--ink);padding-top:14px;font-size:15px;color:var
   .dateline{flex-direction:column;gap:0}
   .deck{font-size:20px}
   .event{grid-template-columns:1fr;gap:2px}
+  .topnav{margin-top:-24px;justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;gap:18px;padding:10px 2px;scrollbar-width:none}
+  .section,#events{scroll-margin-top:52px}
   .section{padding:36px 0}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
@@ -136,6 +144,15 @@ footer{border-top:2px solid var(--ink);padding-top:14px;font-size:15px;color:var
 <a class="skip" href="#events">Skip to upcoming events</a>
 
 <div class="sheet">
+<nav class="topnav" aria-label="Workshop">
+  <a class="main" href="slides/">Slides</a>
+  <a href="#events">When</a>
+  <a href="#makers">The board</a>
+  <a href="#plan">The plan</a>
+  <a href="#themes">Ways in</a>
+  <a href="#bring">What to bring</a>
+  <a href="#support">Support us</a>
+</nav>
 <header>
   <div class="masthead">
     <h1>Fish &amp; Chips</h1>
