@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How to use your fish-n-chips board | Luda Hex</title>
+<meta name="description" content="A guide to the fish-n-chips board from the Fish &amp; Chips workshop: the buttons, the screens, what the fish is telling you, and every setting.">
+<meta property="og:title" content="How to use your fish-n-chips board">
+<meta property="og:description" content="The buttons, the screens, what the fish is telling you, and every setting.">
+<meta property="og:image" content="https://ludahex.nl/projects/fish_chips_workshop/fish-chips-art-rotation.gif">
+<style>
+/* Fonts are self-hosted: an anti-surveillance page shouldn't phone a font CDN. */
+@font-face{font-family:"Playfair Display";font-weight:700;src:url(../fonts/playfair-display-latin-700-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Source Serif 4";font-weight:400;src:url(../fonts/source-serif-4-latin-400-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Source Serif 4";font-weight:400;font-style:italic;src:url(../fonts/source-serif-4-latin-400-italic.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Source Serif 4";font-weight:600;src:url(../fonts/source-serif-4-latin-600-normal.woff2) format("woff2");font-display:swap}
+:root{--paper:#fff;--ink:#111;--soft:#5a5a5a;--line:#d8d8d8;--tint:#f5f5f2;--head:"Playfair Display",Georgia,serif;--body:"Source Serif 4",Georgia,serif;color-scheme:light}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:19px/1.65 var(--body)}
+a{color:var(--ink);text-underline-offset:3px}
+a:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+p{margin:0 0 1em}
+h1,h2,h3{font-family:var(--head);font-weight:700;line-height:1.15;margin:0}
+.sheet{width:min(1040px,calc(100% - 48px));margin:0 auto;padding:40px 0 64px}
+.masthead{text-align:center;padding-bottom:18px;border-bottom:2px solid var(--ink)}
+.masthead h1{font-size:clamp(36px,6vw,60px);letter-spacing:-.01em}
+.masthead p{font-style:italic;color:var(--soft);margin:6px 0 0}
+.dateline{display:flex;justify-content:space-between;gap:16px;padding:8px 0;border-bottom:1px solid var(--ink);font-size:15px;color:var(--soft)}
+/* Same bar of links as the workshop page. */
+.topnav{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--ink);padding:10px 0;display:flex;justify-content:center;gap:4px 22px;flex-wrap:wrap;font-size:16px}
+.topnav a{text-decoration:none;white-space:nowrap}
+.topnav a:hover{text-decoration:underline}
+.topnav .main{font-weight:600}
+.topnav [aria-current]{text-decoration:underline;text-decoration-thickness:2px}
+.contents{margin:28px 0 0;padding:16px 20px;background:var(--tint);border-radius:6px;font-size:16px}
+.contents ol{margin:6px 0 0;padding-left:1.3em;columns:2;column-gap:40px}
+.section{padding:44px 0;border-top:1px solid var(--line);scroll-margin-top:64px}
+.section:first-of-type{border-top:0}
+.section>h2{font-size:30px;margin-bottom:18px}
+.section h3{font-size:22px;margin:26px 0 8px}
+.intro{font-size:21px;line-height:1.5;max-width:62ch}
+.prose{max-width:66ch}
+.label{font-size:15px;color:var(--soft);margin:0 0 8px}
+kbd{font:600 15px/1 var(--body);border:1.5px solid var(--ink);border-radius:4px;padding:2px 6px;white-space:nowrap}
+.key{font-weight:600}
+/* The board drawing: plain lines, labels outside. */
+.board{display:grid;grid-template-columns:1.2fr 1fr;gap:48px;align-items:center}
+.board>*{min-width:0}
+.board svg{width:100%;height:auto;display:block}
+.specs{margin:0;display:grid;grid-template-columns:auto 1fr;gap:8px 20px;font-size:17px}
+.specs dt{color:var(--soft)}
+.specs dd{margin:0;font-weight:600}
+.callout{border-left:4px solid var(--ink);background:var(--tint);padding:14px 18px;margin:20px 0;max-width:66ch}
+.callout p:last-child{margin:0}
+table{border-collapse:collapse;width:100%;font-size:17px;line-height:1.45}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+th{font-family:var(--head);font-size:17px;border-bottom:1.5px solid var(--ink)}
+td:first-child{font-weight:600;white-space:nowrap}
+.scroll{overflow-x:auto}
+.screens{display:grid;grid-template-columns:repeat(2,1fr);gap:20px 40px;list-style:none;margin:0;padding:0}
+.screens li{padding:14px 0;border-top:1.5px solid var(--ink)}
+.screens strong{display:block;font-family:var(--head);font-size:21px;margin-bottom:4px}
+.screens p{margin:0;color:#333;font-size:17px}
+.plain{margin:0;padding-left:1.1em}.plain li{margin:6px 0}
+footer{border-top:2px solid var(--ink);padding-top:14px;font-size:15px;color:var(--soft)}
+@media(max-width:860px){
+  .board,.screens{grid-template-columns:1fr;gap:28px}
+  .contents ol{columns:1}
+}
+@media(max-width:560px){
+  body{font-size:18px}.sheet{width:calc(100% - 32px);padding-top:24px}
+  .dateline{flex-direction:column;gap:0}
+  .topnav{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;gap:18px;padding:10px 2px;scrollbar-width:none}
+  .section{padding:36px 0;scroll-margin-top:52px}
+  td:first-child{white-space:normal}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="sheet">
+<header>
+  <div class="masthead">
+    <h1>How to use your board</h1>
+    <p>A field guide to fish-n-chips</p>
+  </div>
+  <div class="dateline">
+    <span>Fish &amp; Chips workshop</span>
+    <span>Firmware v0.1.3</span>
+    <span>LilyGo T-Display S3, with or without touch</span>
+  </div>
+</header>
+<nav class="topnav" aria-label="Workshop">
+  <a class="main" href="../slides/">Slides</a>
+  <a href="../#events">When</a>
+  <a href="../#makers">The board</a>
+  <a href="../#plan">The plan</a>
+  <a href="./" aria-current="page">How to use it</a>
+  <a href="../#support">Support us</a>
+</nav>
+
+<nav class="contents" aria-label="On this page">
+  <strong>On this page</strong>
+  <ol>
+    <li><a href="#board">Meet the board</a></li>
+    <li><a href="#start">First start: turn the radios on</a></li>
+    <li><a href="#buttons">The two buttons</a></li>
+    <li><a href="#touch">Touch screen</a></li>
+    <li><a href="#screens">The screens</a></li>
+    <li><a href="#fish">What the fish is telling you</a></li>
+    <li><a href="#detail">Looking closer, and ignoring things</a></li>
+    <li><a href="#settings">Settings, one by one</a></li>
+    <li><a href="#surveillance">Surveillance mode</a></li>
+    <li><a href="#power">Power, battery and off</a></li>
+    <li><a href="#limits">What it can't hear</a></li>
+  </ol>
+</nav>
+
+<main>
+<section class="section" id="board">
+  <h2>Meet the board</h2>
+  <p class="intro">A whole computer the size of a stick of gum, with a screen on top. No case, no soldering: plug it in and it's a fish-n-chips.</p>
+  <div class="board">
+    <svg viewBox="0 0 610 290" role="img" aria-labelledby="board-title">
+      <title id="board-title">The board seen from the front: the screen on the left, with a column of four icons at its right edge; on the right-hand end, the top button, the USB-C socket and the bottom button.</title>
+      <g fill="none" stroke="#111" stroke-width="2.5">
+        <rect x="20" y="60" width="440" height="170" rx="16"/>
+        <rect x="40" y="78" width="350" height="134" rx="6"/>
+        <rect x="350" y="84" width="34" height="122" fill="#f5f5f2"/>
+        <rect x="359" y="92" width="16" height="16" rx="3"/>
+        <rect x="359" y="120" width="16" height="16" rx="3"/>
+        <rect x="359" y="150" width="16" height="16" rx="3"/>
+        <rect x="359" y="178" width="16" height="16" rx="3"/>
+        <rect x="414" y="80" width="24" height="20" rx="4" fill="#fff"/>
+        <rect x="430" y="128" width="30" height="34" rx="6" fill="#fff"/>
+        <rect x="414" y="190" width="24" height="20" rx="4" fill="#fff"/>
+      </g>
+      <g fill="#111" font-family="Source Serif 4, Georgia, serif" font-size="17">
+        <text x="40" y="40">screen</text>
+        <text x="300" y="40">icons: SNIFF, ALERT, SET, FEED</text>
+        <text x="480" y="95">top button</text>
+        <text x="480" y="150">USB-C</text>
+        <text x="480" y="205">bottom button</text>
+      </g>
+      <g stroke="#111" stroke-width="1.5">
+        <line x1="66" y1="46" x2="66" y2="74"/>
+        <line x1="367" y1="46" x2="367" y2="80"/>
+        <line x1="442" y1="90" x2="474" y2="90"/>
+        <line x1="462" y1="145" x2="474" y2="145"/>
+        <line x1="442" y1="200" x2="474" y2="200"/>
+      </g>
+      <text x="20" y="270" fill="#5a5a5a" font-family="Source Serif 4, Georgia, serif" font-size="15" font-style="italic">Hold it with the screen facing you and the buttons on the right.</text>
+    </svg>
+    <dl class="specs">
+      <dt>Brain</dt><dd>ESP32-S3, two cores at 240 MHz</dd>
+      <dt>Memory</dt><dd>512 KB RAM + 8 MB PSRAM</dd>
+      <dt>Storage</dt><dd>16 MB flash</dd>
+      <dt>Screen</dt><dd>1.9″ colour LCD, 320 × 170</dd>
+      <dt>Radio</dt><dd>2.4 GHz Wi-Fi and Bluetooth 5 LE</dd>
+      <dt>Power</dt><dd>USB-C, or a small LiPo battery</dd>
+    </dl>
+  </div>
+  <p class="prose" style="margin-top:24px">It listens to Bluetooth and Wi-Fi around you and recognises trackers, cameras, body cams, drones and hacking tools by what they broadcast. It never transmits: both scans are passive, so nobody can follow it by its own radio.</p>
+</section>
+
+<section class="section" id="start">
+  <h2>First start: turn the radios on</h2>
+  <p class="intro">A new board starts as a pet. The fish swims, you can feed it, and the radios are off, so it isn't listening to anything yet.</p>
+  <div class="callout">
+    <p><strong>To start detecting:</strong> go to <span class="key">SETTINGS</span>, move to <span class="key">Radios</span>, and change it to <span class="key">on</span>. The board restarts and starts listening, and remembers your choice.</p>
+  </div>
+  <p class="prose">The top bar says <em>radios off</em> while they're off. Switch them off again whenever you just want the fish: the radios use most of the battery, so it lasts much longer without them.</p>
+</section>
+
+<section class="section" id="buttons">
+  <h2>The two buttons</h2>
+  <p class="intro">One rule everywhere: <strong>top is up, bottom is down. Hold top to open or choose. Hold bottom to go back</strong> one step.</p>
+  <p class="prose">A tap is a quick press. A hold is just over half a second. Holding bottom always gets you back to the fish.</p>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>Where you are</th><th>Tap bottom</th><th>Tap top</th><th>Hold bottom</th><th>Hold top</th></tr></thead>
+    <tbody>
+      <tr><td>Home (the fish)</td><td>highlight the next icon down</td><td>highlight the next icon up</td><td>screen off</td><td>open the highlighted icon</td></tr>
+      <tr><td>ALERT or SNIFF</td><td>scroll down</td><td>scroll up</td><td>back home</td><td>open the selected device</td></tr>
+      <tr><td>A device's details</td><td>next page</td><td>previous page</td><td>back to the list</td><td>ignore it (or stop ignoring it)</td></tr>
+      <tr><td>"Ignore this?"</td><td>–</td><td>–</td><td>no</td><td>yes</td></tr>
+      <tr><td>SETTINGS</td><td>next row</td><td>previous row</td><td>back home</td><td>change the row</td></tr>
+      <tr><td>Surveillance mode</td><td>peek, or put a catch away</td><td>peek, or put a catch away</td><td>stop (reel in)</td><td>–</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="label" style="margin-top:14px">When the screen has gone dark, any press just wakes it.</p>
+</section>
+
+<section class="section" id="touch">
+  <h2>Touch screen</h2>
+  <p class="prose">On the Touch version the buttons work exactly as above, and you can also use the screen:</p>
+  <ul class="plain prose">
+    <li><strong>Tap an icon</strong> on the right to go to that screen. <strong>Tap the fish</strong> to pet it: a heart pops up.</li>
+    <li>In ALERT or SNIFF, <strong>tap a row</strong> to select it and <strong>tap it again</strong> to open it. Tapping near the top or bottom edge scrolls. <strong>Long-press a row</strong> to ignore that device.</li>
+    <li>On a device's details, tap <strong>PACKET / INFO</strong>, <strong>IGNORE</strong> or <strong>BACK</strong>.</li>
+    <li>In SETTINGS, <strong>tap a row</strong> to change it.</li>
+    <li>In surveillance mode, tap to peek, long-press to reel in.</li>
+  </ul>
+</section>
+
+<section class="section" id="screens">
+  <h2>The screens</h2>
+  <p class="prose">Every screen has the same column of icons down the right-hand edge. From top to bottom:</p>
+  <ul class="screens">
+    <li><strong>SNIFF (magnifier)</strong><p>Everything both radios can hear right now, recognised devices first. Each row has an icon, a name, the signal strength and how long ago it was heard.</p></li>
+    <li><strong>ALERT (bell)</strong><p>Only what's raising an alert. The bell turns red for a serious alert and amber for a milder one. Things drop off a minute after they were last heard.</p></li>
+    <li><strong>SET (gear)</strong><p>Settings: see <a href="#settings">Settings, one by one</a>.</p></li>
+    <li><strong>FEED (heart)</strong><p>Drops a pinch of food into the bowl, and the fish goes after it. If you picked the cat, it gets treats instead.</p></li>
+  </ul>
+  <h3>The top bar</h3>
+  <p class="prose">At home, the top bar sums things up, for example <em>all quiet, 1 tag, 4 Apple</em>: the mood, then trackers and Apple Find My devices heard in the last minute. Most of those are just people's phones and earbuds. Being nearby doesn't make them an alert. On the right is the battery.</p>
+</section>
+
+<section class="section" id="fish">
+  <h2>What the fish is telling you</h2>
+  <p class="intro">The fish is the dashboard. It reacts to what's <em>new</em>.</p>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>The fish</th><th>What it means</th></tr></thead>
+    <tbody>
+      <tr><td>swimming about</td><td>Nothing new.</td></tr>
+      <tr><td>stops, yellow <strong>?</strong></td><td>Something noteworthy just turned up, like a Tile or a GoPro (10 seconds). Or a milder alert: something that might be recording but is ordinary, like a doorbell camera, a Flipper or a drone (30 seconds).</td></tr>
+      <tr><td>darting about, red <strong>!</strong></td><td>A serious alert: police kit such as body cams, plate readers, camera glasses, or a tracker that's following you.</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="prose" style="margin-top:18px">The old lantern in the sand lights up too: flashing red for a serious alert, a steady amber glow for a milder one.</p>
+  <h3>Alerts about behaviour</h3>
+  <ul class="plain prose">
+    <li><strong>Following:</strong> the same tracker has been with you for 20 minutes or more. There's no GPS, so a tag sitting next to you while you sit still counts too. Ignore your own tags and they're never reported.</li>
+    <li><strong>BLE spam:</strong> a burst of fake pairing pop-ups from lots of new addresses close by, the kind a Flipper sends. Ordinary earbuds in a crowd don't set it off.</li>
+    <li><strong>Evil twin:</strong> one Wi-Fi name served both open and locked, a classic trick for catching logins.</li>
+  </ul>
+</section>
+
+<section class="section" id="detail">
+  <h2>Looking closer, and ignoring things</h2>
+  <p class="prose">Open any row in ALERT or SNIFF (hold top, or tap it twice) to see what it is. Tap bottom and top to move between the pages:</p>
+  <ul class="plain prose">
+    <li><strong>INFO:</strong> what the thing is in one sentence, why it got that label and how sure that makes us, its signal strength, how long it's been around, and its address.</li>
+    <li><strong>PACKET:</strong> what it actually broadcast, split into its parts. The part that matched is in yellow.</li>
+    <li><strong>DRONE</strong> (only for drones sending Remote ID): its serial number, position, height, speed, and where its pilot is. All self-reported.</li>
+  </ul>
+  <h3>Ignoring a device</h3>
+  <p class="prose">Your own tags, your car, a neighbour's doorbell camera: from its details, hold top and confirm, or long-press its row on the touch screen. It never raises an alert again, and an ignored tracker is never reported as following you. In SNIFF it gets a grey bar. Do the same again to stop ignoring it, or use <span class="key">Ignored</span> in SETTINGS.</p>
+</section>
+
+<section class="section" id="settings">
+  <h2>Settings, one by one</h2>
+  <p class="prose">Move with tap top and bottom, change a row with hold top (or tap it on the touch screen). Settings stay as you left them, even after a restart.</p>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>Row</th><th>What it does</th><th>Options</th></tr></thead>
+    <tbody>
+      <tr><td>Screen timeout</td><td>How long before the screen turns off when you're not pressing anything. A new alert wakes it.</td><td>30 s, 1 min (to start), 5 min, never</td></tr>
+      <tr><td>Character</td><td>Who lives on the home screen.</td><td>fish (to start), cat</td></tr>
+      <tr><td>Start surveillance &gt;</td><td>Starts the all-day battery mode: see <a href="#surveillance">below</a>.</td><td>–</td></tr>
+      <tr><td>Take the tour &gt;</td><td>A two-minute guided demo of the buttons, the screens and what the alerts mean. It ends with feeding your fish.</td><td>–</td></tr>
+      <tr><td>Radios</td><td>Turns Wi-Fi and Bluetooth listening on or off. The board restarts when you change it.</td><td>off (to start), on</td></tr>
+      <tr><td>Ignored (n) &gt;</td><td>Everything you've told it to ignore, so you can stop ignoring one at a time, or clear them all.</td><td>–</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="label" style="margin-top:14px">The version and the author are at the bottom of the screen.</p>
+</section>
+
+<section class="section" id="surveillance">
+  <h2>Surveillance mode</h2>
+  <p class="intro">For leaving it running on the battery all day. Gone fishing.</p>
+  <p class="prose">Start it from SETTINGS. The screen dims to a bobber floating on a night-time pond, with how long the line's been in, what's been caught, and the battery.</p>
+  <ul class="plain prose">
+    <li><strong>A catch:</strong> something new raises an alert. The screen lights up for 30 seconds with the fish on the hook, what it is, and a line about it.</li>
+    <li><strong>A nibble:</strong> something worth knowing but not alarming, like a Tile walking past. The bobber twitches and names it, and the screen stays dim.</li>
+  </ul>
+  <p class="prose">Tap either button to peek; hold bottom to reel in. The run is saved every 10 minutes, so after the battery dies the next start tells you how long it lasted. It carries on after a restart. It needs the radios on to catch anything.</p>
+</section>
+
+<section class="section" id="power">
+  <h2>Power, battery and off</h2>
+  <ul class="plain prose">
+    <li><strong>On USB</strong> the battery corner says <em>USB</em>: the battery can't be measured while it's charging. Unplug to see the percentage.</li>
+    <li><strong>On the battery</strong> it shows a percentage. Expect a few hours with the radios on, and much longer with them off.</li>
+    <li><strong>Screen off:</strong> hold bottom on the home screen. Any press wakes it.</li>
+    <li><strong>Restart:</strong> press the small reset button (RST) on the side of the board.</li>
+    <li><strong>Off:</strong> there's no off switch. Unplug the USB and the battery. To keep it running but silent, turn the radios off.</li>
+  </ul>
+</section>
+
+<section class="section" id="limits">
+  <h2>What it can't hear</h2>
+  <p class="intro">A quiet fish means nothing it recognises is nearby. Not that nothing is.</p>
+  <ul class="plain prose">
+    <li><strong>Classic Bluetooth</strong>, where most card skimmers live.</li>
+    <li><strong>5 GHz Wi-Fi</strong>: the radio is 2.4 GHz only. It also only sees Wi-Fi access points, not the phones and laptops using them.</li>
+    <li><strong>Things that only listen</strong>, and wired or cellular cameras and plate readers.</li>
+    <li><strong>IMSI catchers, TETRA and sub-GHz radio</strong>: different radios entirely.</li>
+  </ul>
+</section>
+</main>
+
+<footer>Published by <a href="https://ludahex.nl">Luda Hex</a> · fish-n-chips firmware by Yianna Paris, aka punk_fairybread · <a href="../">Back to the workshop</a></footer>
+</div>
+</body>
+</html>
