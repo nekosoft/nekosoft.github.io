@@ -2,7 +2,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>fish-n-chips workshop slides | Luda Hex</title>
 <meta name="description" content="The slides from the Fish &amp; Chips workshop: how a pocket radio spots trackers and cameras, Wi-Fi beacons and BLE adverts up close, and a fish that keeps watch.">
 <meta property="og:title" content="fish-n-chips: who’s watching? (workshop slides)">
@@ -14,13 +14,35 @@
 @font-face { font-family: "JetBrains Mono"; font-weight: 100 800; src: url(fonts/jetbrains-mono-latin-wght-normal.woff2) format("woff2"); font-display: swap; }
 
 html, body { margin: 0; height: 100%; background: #060918; overflow: hidden; }
+html { -webkit-text-size-adjust: 100%; }
 body { font-family: "Space Grotesk", Arial, sans-serif; color: #F6F3EA; }
-/* The stage is the deck's 1920x1080 canvas, scaled to fit the window. */
+/* The stage is the deck's 1920x1080 canvas, scaled to fit the window. The
+   clip keeps its unscaled size out of the page, or phones zoom out to fit it. */
+#clip { position: fixed; inset: 0; overflow: hidden; }
+body.list #clip { position: static; overflow: visible; }
 #stage { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform-origin: 0 0; }
 .slide { position: absolute; inset: 0; width: 1920px; height: 1080px; display: none; overflow: hidden; }
 .slide.active { display: block; }
 .slide p, .slide h1, .slide h2, .slide h3 { margin: 0; }
 .slide svg { display: block; }
+/* Slideshow: frames and notes stay out of the way. */
+.frame { display: contents; }
+.pnotes { display: none; }
+
+/* List view (a phone held upright, or L): every slide at the width of the
+   screen, one under the other, each with its notes as readable text. */
+html:has(body.list) { overflow: auto; height: auto; }
+body.list { overflow: visible; height: auto; }
+body.list { display: flex; flex-direction: column; min-height: 100%; }
+body.list #stage { position: static; width: auto; height: auto; transform: none !important; padding: 0 0 32px; }
+body.list .frame { display: block; position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; margin-top: 20px; scroll-margin-top: 56px; }
+body.list .slide { display: block; transform: scale(var(--s, 0.2)); transform-origin: 0 0; }
+body.list .pnotes { display: block; max-width: 760px; margin: 0 auto; padding: 12px 16px 8px; font-size: 16px; line-height: 1.55; color: #D9DEF5; border-bottom: 1px solid #1E2650; }
+body.list .pnotes p, body.list .pnotes ul, body.list .pnotes ol { margin: 0 0 8px; }
+body.list .pnotes ul, body.list .pnotes ol { padding-left: 20px; }
+body.list .pnotes b { color: #FFD23F; }
+body.list #hud { order: -1; position: sticky; top: 0; z-index: 2; left: auto; right: auto; bottom: auto; padding: 8px 8px; background: rgba(6, 9, 24, 0.94); border-bottom: 1px solid #1E2650; }
+body.list #count, body.list #btn-notes, body.list #btn-full, body.list #notes { display: none !important; }
 
 /* fish-n-chips workshop: night-ink radio-hacker look, neon accents, pixel fish. */
 :root {
@@ -101,8 +123,11 @@ body { font-family: "Space Grotesk", Arial, sans-serif; color: #F6F3EA; }
 
 
 /* Chrome around the deck */
-#hud { position: fixed; left: 16px; right: 16px; bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 12px; font: 14px "JetBrains Mono", monospace; color: #8A93BF; pointer-events: none; }
+#hud { position: fixed; left: 16px; right: 16px; bottom: max(12px, env(safe-area-inset-bottom)); display: flex; justify-content: space-between; align-items: center; gap: 12px; font: 14px "JetBrains Mono", monospace; color: #8A93BF; pointer-events: none; }
 #hud a, #hud button { pointer-events: auto; color: #3DE8FF; background: none; border: 0; font: inherit; cursor: pointer; padding: 6px 8px; text-decoration: none; }
+#hud > * { white-space: nowrap; }
+@media (max-width: 700px) { #hud { font-size: 12px; gap: 4px; left: 8px; right: 8px; } #hud a, #hud button { padding: 6px 4px; } }
+@media (max-width: 520px) { #hud .long, #btn-full { display: none; } }
 #hud a:focus-visible, #hud button:focus-visible { outline: 2px solid #3DE8FF; border-radius: 4px; }
 #notes { position: fixed; left: 0; right: 0; bottom: 0; max-height: 38vh; overflow: auto; background: rgba(11, 16, 38, 0.96); border-top: 3px solid #FF4FA3; padding: 18px 24px 48px; font-size: 17px; line-height: 1.5; color: #D9DEF5; display: none; }
 #notes.show { display: block; }
@@ -114,8 +139,8 @@ body { font-family: "Space Grotesk", Arial, sans-serif; color: #F6F3EA; }
 </style>
 </head>
 <body>
-<main id="stage" aria-live="polite">
-<section id="cover" class="slide night" aria-roledescription="slide" aria-label="1 of 7">
+<div id="clip"><main id="stage" aria-live="polite">
+<div class="frame"><section id="cover" class="slide night" aria-roledescription="slide" aria-label="1 of 7">
 <div style="position:absolute; left:1112px; top:200px; width:680px; height:680px;">
 <div class="ring" style="--i:0; transform:scale(0.4);"></div>
 <div class="ring pink" style="--i:1; transform:scale(0.6);"></div>
@@ -140,8 +165,9 @@ body { font-family: "Space Grotesk", Arial, sans-serif; color: #F6F3EA; }
 </div>
 </div>
 </section>
-
-<section id="board" class="slide deep" aria-roledescription="slide" aria-label="2 of 7">
+</div>
+<div class="pnotes"><p><b>Start with a question:</b> who walked past a camera on the way here? A tracker? You can’t see them, but they never stop talking on the radio.</p><ul><li>fish-n-chips is an ESP32-S3 board with a small screen. It listens to Bluetooth LE and 2.4 GHz Wi-Fi.</li><li>It knows trackers, cameras, body cams, drones and hacking tools by what they broadcast, and it tells you through a fish (or a cat, if you’d rather).</li><li>It sends nothing over the air: both scans are passive, so it can’t be followed by its own radio.</li></ul><p><b>Hand the boards out now</b> so people have the fish in front of them while I talk.</p></div>
+<div class="frame"><section id="board" class="slide deep" aria-roledescription="slide" aria-label="2 of 7">
 <p class="eyebrow rise" style="--i:0">00 · MEET THE BOARD</p>
 <h2 class="title rise" style="--i:1">LilyGo T-Display S3</h2>
 <p class="lead rise" style="--i:2; max-width:1500px;">A whole computer the size of a stick of gum, with a screen glued on top. No case, no soldering: plug it in and it’s a fish-n-chips.</p>
@@ -176,8 +202,9 @@ body { font-family: "Space Grotesk", Arial, sans-serif; color: #F6F3EA; }
 </div>
 </div>
 </section>
-
-<section id="detect" class="slide deep" aria-roledescription="slide" aria-label="3 of 7">
+</div>
+<div class="pnotes"><p><b>This is what you’re holding.</b> A LilyGo T-Display S3: an ESP32-S3 with a 1.9-inch screen on top. The plain one, no touch.</p><ul><li>The ESP32-S3 is the brain. Two cores, 240 MHz, and the Wi-Fi and Bluetooth radio are in the same chip. It’s one radio, so Wi-Fi and Bluetooth take turns.</li><li>16 MB of flash and fish-n-chips uses about one of it. Plenty of room for your own ideas.</li><li>Two buttons on the end, either side of the USB-C. Top is up, hold it to open. Bottom is down, hold it to go back. That’s the whole interface.</li><li>It runs off USB, or off a little LiPo battery if you plug one in.</li></ul><p><b>Pass one round</b> if anyone hasn’t got theirs yet. Some of you have the Touch version: same board, you can also tap the screen.</p></div>
+<div class="frame"><section id="detect" class="slide deep" aria-roledescription="slide" aria-label="3 of 7">
 <p class="eyebrow rise" style="--i:0">01 · LISTEN, DON’T TOUCH</p>
 <h2 class="title rise" style="--i:1">Every gadget shouts. I just listen.</h2>
 <p class="lead rise" style="--i:2">Phones, tags and cameras announce themselves several times a second, because they want to be found. I catch those announcements and check them against 51 fingerprints, every one from a public source.</p>
@@ -204,8 +231,9 @@ body { font-family: "Space Grotesk", Arial, sans-serif; color: #F6F3EA; }
 </div>
 </div>
 </section>
-
-<section id="wifi" class="slide night" aria-roledescription="slide" aria-label="4 of 7">
+</div>
+<div class="pnotes"><p><b>The whole point:</b> radios are noisy on purpose. Phones, tags and cameras advertise so other things can find them. I read those adverts and never answer.</p><ul><li>The byte strip is a real advert shape. The sweep is what the board does all day, hundreds of times a minute.</li><li><b>Fingerprint:</b> the device says what it is: a company ID, a service code, a network name.</li><li><b>Maker prefix:</b> the first half of a MAC address is bought from the IEEE, so it gives away the manufacturer.</li><li><b>Behaviour:</b> some things only show up over time, like a tracker that keeps turning up wherever you go.</li></ul><p>Ask the room which of these a clever device could fake. Names and addresses can be faked, which is why behaviour matters.</p></div>
+<div class="frame"><section id="wifi" class="slide night" aria-roledescription="slide" aria-label="4 of 7">
 <p class="eyebrow rise" style="--i:0">02 · WI-FI, UP CLOSE</p>
 <h2 class="title rise" style="--i:1">Wi-Fi: reading the beacon</h2>
 <p class="lead rise" style="--i:2">Every access point sends a beacon about ten times a second. No monitor mode yet: the ESP32 listens on each channel in turn and hands me what it parsed from the beacons.</p>
@@ -238,8 +266,9 @@ body { font-family: "Space Grotesk", Arial, sans-serif; color: #F6F3EA; }
 </div>
 </div>
 </section>
-
-<section id="ble" class="slide deep" aria-roledescription="slide" aria-label="5 of 7">
+</div>
+<div class="pnotes"><p><b>The thing that trips everyone up:</b> the board doesn’t sniff raw frames. The ESP32’s scan does the sniffing and gives me a summary per access point: name, BSSID, channel, signal and security.</p><ul><li>Walk through the beacon left to right. The <b>BSSID</b>’s first three bytes are the maker, bought from the IEEE. B4:1E:52 is Flock Safety.</li><li>The <b>SSID</b> element is the network name. Flock cameras use Flock- plus six characters.</li><li><b>DS</b> gives the channel, <b>RSN</b> says it’s locked. No RSN and no privacy bit means open.</li><li>Signal strength isn’t in the frame at all: the radio measures it.</li></ul><p><b>Worth saying:</b> the scan is passive. It used to be active, which meant broadcasting probe requests with the board’s fixed MAC address: an anti-surveillance gadget you could follow around. Now it sends nothing.</p><p><b>My caveat:</b> no monitor mode yet, so no deauth floods and no client devices. That’s the next job.</p></div>
+<div class="frame"><section id="ble" class="slide deep" aria-roledescription="slide" aria-label="5 of 7">
 <p class="eyebrow rise" style="--i:0">03 · BLUETOOTH LE, UP CLOSE</p>
 <h2 class="title rise" style="--i:1">BLE: reading the advert</h2>
 <p class="lead rise" style="--i:2">Gadgets advertise on channels 37, 38 and 39. I scan passively, so nothing knows I’m there. The catch: names that only come back in a scan response, I never see.</p>
@@ -269,8 +298,9 @@ body { font-family: "Space Grotesk", Arial, sans-serif; color: #F6F3EA; }
 </div>
 </div>
 </section>
-
-<section id="features" class="slide night" aria-roledescription="slide" aria-label="6 of 7">
+</div>
+<div class="pnotes"><p><b>Worth saying, because it confuses people:</b> passive scanning (listening about 60% of the time, never sending a scan request) means I only hear what devices volunteer. Active scanning would ask for more (a scan response, often with the name), but then I’m transmitting.</p><ul><li>The <b>chips</b> are the advert types. The common three carry a payload I can read. Extended adverts (BLE 5, including long range) only work on the S3.</li><li>The <b>AdvA</b> is the device’s address. Most are random and rotate, which is why “same address for 20 minutes” is such a strong signal for a tag.</li><li>The <b>manufacturer data</b> starts with a company ID, little-endian. 4C 00 is Apple.</li><li>Type 12, length 19 is the Find My offline-finding packet with the full public key. AirTags send it once they’re separated from their owner, but so do offline iPhones, so it’s information, not an alarm.</li></ul><p><b>My caveat:</b> Classic Bluetooth is invisible to it, and that’s where most card skimmers live.</p></div>
+<div class="frame"><section id="features" class="slide night" aria-roledescription="slide" aria-label="6 of 7">
 <p class="eyebrow rise" style="--i:0">04 · YOUR POCKET SPOTTER</p>
 <h2 class="title rise" style="--i:1">A fish that keeps watch</h2>
 <div style="display:flex; gap:64px; margin-top:40px;">
@@ -313,8 +343,9 @@ body { font-family: "Space Grotesk", Arial, sans-serif; color: #F6F3EA; }
 </div>
 </div>
 </section>
-
-<section id="fishing" class="slide deep" aria-roledescription="slide" aria-label="7 of 7">
+</div>
+<div class="pnotes"><p><b>Get people looking at their own boards</b> for this one.</p><ul><li><b>Moods:</b> the pet is the dashboard. Calm, curious, alarmed.</li><li><b>Two tiers:</b> amber is worth knowing (a home camera). Red is worth worrying about (police gear, plate readers, glasses that film, a tracker on you).</li><li><b>SNIFF and ALERT:</b> SNIFF is what it hears on 2.4 GHz; ALERT is only what matters. Holding top on a row explains the match and shows the packet.</li><li><b>Surveillance mode:</b> the all-day mode. Dim until something’s caught.</li><li><b>Quiet in a crowd:</b> I tuned this after a conference where it wouldn’t stop alarming at earbuds and big Wi-Fi networks.</li></ul></div>
+<div class="frame"><section id="fishing" class="slide deep" aria-roledescription="slide" aria-label="7 of 7">
 <p class="eyebrow rise" style="--i:0">05 · YOUR TURN</p>
 <h2 class="title rise" style="--i:1">Go fishing</h2>
 <div style="display:flex; gap:64px; margin-top:48px;">
@@ -341,13 +372,14 @@ body { font-family: "Space Grotesk", Arial, sans-serif; color: #F6F3EA; }
 </div>
 </div>
 </section>
-
-</main>
+</div>
+<div class="pnotes"><p><b>About 15 minutes.</b> Pairs work best: one holds the board, one reads the screen.</p><ol><li>The built-in tour teaches the two buttons and what the colours mean, and ends with picking a fish or a cat.</li><li>SNIFF lists what the board hears on 2.4 GHz. Most rows are phones and earbuds; the matched ones get an icon and a coloured bar.</li><li>Holding top on a row opens “What is this?”: the rule that matched, how sure it is, and the raw advert with the matching bytes in yellow.</li><li>Collect the room’s catches on the whiteboard. Doorbell cams and trackers are the usual haul.</li><li>Finish with the fun bit: feeding the pet.</li></ol><p><b>Ground rule:</b> we only listen. Nobody pokes at someone else’s kit.</p><p><b>Close on the limits:</b> a quiet screen isn’t an all-clear. It only knows what it can hear.</p></div>
+</main></div>
 <div id="notes" aria-label="Speaker notes"></div>
 <div id="hud">
-<a href="../">← Fish &amp; Chips workshop</a>
+<a href="../">← <span class="long">Fish &amp; Chips </span>workshop</a>
 <span id="count"></span>
-<span><button id="btn-notes" type="button" aria-pressed="false">S notes</button><button id="btn-full" type="button">F fullscreen</button></span>
+<span><button id="btn-view" type="button">L list</button><button id="btn-notes" type="button" aria-pressed="false">S notes</button><button id="btn-full" type="button">F fullscreen</button></span>
 </div>
 <script>
 (function () {
@@ -355,16 +387,42 @@ body { font-family: "Space Grotesk", Arial, sans-serif; color: #F6F3EA; }
   var notes = ["<p><b>Start with a question:</b> who walked past a camera on the way here? A tracker? You can’t see them, but they never stop talking on the radio.</p><ul><li>fish-n-chips is an ESP32-S3 board with a small screen. It listens to Bluetooth LE and 2.4 GHz Wi-Fi.</li><li>It knows trackers, cameras, body cams, drones and hacking tools by what they broadcast, and it tells you through a fish (or a cat, if you’d rather).</li><li>It sends nothing over the air: both scans are passive, so it can’t be followed by its own radio.</li></ul><p><b>Hand the boards out now</b> so people have the fish in front of them while I talk.</p>","<p><b>This is what you’re holding.</b> A LilyGo T-Display S3: an ESP32-S3 with a 1.9-inch screen on top. The plain one, no touch.</p><ul><li>The ESP32-S3 is the brain. Two cores, 240 MHz, and the Wi-Fi and Bluetooth radio are in the same chip. It’s one radio, so Wi-Fi and Bluetooth take turns.</li><li>16 MB of flash and fish-n-chips uses about one of it. Plenty of room for your own ideas.</li><li>Two buttons on the end, either side of the USB-C. Top is up, hold it to open. Bottom is down, hold it to go back. That’s the whole interface.</li><li>It runs off USB, or off a little LiPo battery if you plug one in.</li></ul><p><b>Pass one round</b> if anyone hasn’t got theirs yet. Some of you have the Touch version: same board, you can also tap the screen.</p>","<p><b>The whole point:</b> radios are noisy on purpose. Phones, tags and cameras advertise so other things can find them. I read those adverts and never answer.</p><ul><li>The byte strip is a real advert shape. The sweep is what the board does all day, hundreds of times a minute.</li><li><b>Fingerprint:</b> the device says what it is: a company ID, a service code, a network name.</li><li><b>Maker prefix:</b> the first half of a MAC address is bought from the IEEE, so it gives away the manufacturer.</li><li><b>Behaviour:</b> some things only show up over time, like a tracker that keeps turning up wherever you go.</li></ul><p>Ask the room which of these a clever device could fake. Names and addresses can be faked, which is why behaviour matters.</p>","<p><b>The thing that trips everyone up:</b> the board doesn’t sniff raw frames. The ESP32’s scan does the sniffing and gives me a summary per access point: name, BSSID, channel, signal and security.</p><ul><li>Walk through the beacon left to right. The <b>BSSID</b>’s first three bytes are the maker, bought from the IEEE. B4:1E:52 is Flock Safety.</li><li>The <b>SSID</b> element is the network name. Flock cameras use Flock- plus six characters.</li><li><b>DS</b> gives the channel, <b>RSN</b> says it’s locked. No RSN and no privacy bit means open.</li><li>Signal strength isn’t in the frame at all: the radio measures it.</li></ul><p><b>Worth saying:</b> the scan is passive. It used to be active, which meant broadcasting probe requests with the board’s fixed MAC address: an anti-surveillance gadget you could follow around. Now it sends nothing.</p><p><b>My caveat:</b> no monitor mode yet, so no deauth floods and no client devices. That’s the next job.</p>","<p><b>Worth saying, because it confuses people:</b> passive scanning (listening about 60% of the time, never sending a scan request) means I only hear what devices volunteer. Active scanning would ask for more (a scan response, often with the name), but then I’m transmitting.</p><ul><li>The <b>chips</b> are the advert types. The common three carry a payload I can read. Extended adverts (BLE 5, including long range) only work on the S3.</li><li>The <b>AdvA</b> is the device’s address. Most are random and rotate, which is why “same address for 20 minutes” is such a strong signal for a tag.</li><li>The <b>manufacturer data</b> starts with a company ID, little-endian. 4C 00 is Apple.</li><li>Type 12, length 19 is the Find My offline-finding packet with the full public key. AirTags send it once they’re separated from their owner, but so do offline iPhones, so it’s information, not an alarm.</li></ul><p><b>My caveat:</b> Classic Bluetooth is invisible to it, and that’s where most card skimmers live.</p>","<p><b>Get people looking at their own boards</b> for this one.</p><ul><li><b>Moods:</b> the pet is the dashboard. Calm, curious, alarmed.</li><li><b>Two tiers:</b> amber is worth knowing (a home camera). Red is worth worrying about (police gear, plate readers, glasses that film, a tracker on you).</li><li><b>SNIFF and ALERT:</b> SNIFF is what it hears on 2.4 GHz; ALERT is only what matters. Holding top on a row explains the match and shows the packet.</li><li><b>Surveillance mode:</b> the all-day mode. Dim until something’s caught.</li><li><b>Quiet in a crowd:</b> I tuned this after a conference where it wouldn’t stop alarming at earbuds and big Wi-Fi networks.</li></ul>","<p><b>About 15 minutes.</b> Pairs work best: one holds the board, one reads the screen.</p><ol><li>The built-in tour teaches the two buttons and what the colours mean, and ends with picking a fish or a cat.</li><li>SNIFF lists what the board hears on 2.4 GHz. Most rows are phones and earbuds; the matched ones get an icon and a coloured bar.</li><li>Holding top on a row opens “What is this?”: the rule that matched, how sure it is, and the raw advert with the matching bytes in yellow.</li><li>Collect the room’s catches on the whiteboard. Doorbell cams and trackers are the usual haul.</li><li>Finish with the fun bit: feeding the pet.</li></ol><p><b>Ground rule:</b> we only listen. Nobody pokes at someone else’s kit.</p><p><b>Close on the limits:</b> a quiet screen isn’t an all-clear. It only knows what it can hear.</p>"];
   var stage = document.getElementById("stage"), count = document.getElementById("count");
   var box = document.getElementById("notes"), btnNotes = document.getElementById("btn-notes");
-  var cur = 0;
+  var cur = 0, list = false, chosen = null;
+  var frames = Array.prototype.slice.call(document.querySelectorAll(".frame"));
+  var btnView = document.getElementById("btn-view");
+  var upright = window.matchMedia("(orientation: portrait) and (max-width: 900px)");
+  var touch = window.matchMedia("(pointer: coarse)").matches;
 
   function fit() {
+    if (list) {
+      frames.forEach(function (f) { f.firstElementChild.style.setProperty("--s", f.clientWidth / 1920); });
+      return;
+    }
     var s = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
     stage.style.transform = "scale(" + s + ") translate(-50%, -50%)";
+  }
+  /* The slide nearest the top of the screen, in the list view. */
+  function onScreen() {
+    for (var k = 0; k < frames.length; k++)
+      if (frames[k].getBoundingClientRect().bottom > 80) return k;
+    return frames.length - 1;
+  }
+  function setView() {
+    var want = chosen === null ? upright.matches : chosen;
+    if (want === list) return fit();
+    if (!want) cur = onScreen();
+    list = want;
+    document.body.classList.toggle("list", list);
+    btnView.textContent = list ? "slideshow" : touch ? "list" : "L list";
+    slides.forEach(function (el, k) { el.classList.toggle("active", !list && k === cur); });
+    fit();
+    if (list) { if (cur > 0) frames[cur].scrollIntoView(); else window.scrollTo(0, 0); }
+    else show(cur);
   }
   function show(i) {
     cur = Math.max(0, Math.min(slides.length - 1, i));
     slides.forEach(function (el, k) { el.classList.toggle("active", k === cur); });
-    count.textContent = (cur + 1) + " / " + slides.length + "  ·  ← → to move";
+    count.textContent = (cur + 1) + " / " + slides.length + (touch ? (window.innerWidth < 600 ? "" : "  ·  swipe") : "  ·  ← → to move");
     box.innerHTML = notes[cur];
     if (location.hash !== "#" + (cur + 1)) history.replaceState(null, "", "#" + (cur + 1));
   }
@@ -380,6 +438,8 @@ body { font-family: "Space Grotesk", Arial, sans-serif; color: #F6F3EA; }
   document.addEventListener("keydown", function (e) {
     if (e.altKey || e.ctrlKey || e.metaKey) return;
     var k = e.key;
+    if (k === "l" || k === "L") { chosen = !list; setView(); return; }
+    if (list) return; /* the list scrolls like any page */
     if (k === "ArrowRight" || k === "PageDown" || k === " ") { show(cur + 1); e.preventDefault(); }
     else if (k === "ArrowLeft" || k === "PageUp") { show(cur - 1); e.preventDefault(); }
     else if (k === "Home") show(0);
@@ -387,22 +447,28 @@ body { font-family: "Space Grotesk", Arial, sans-serif; color: #F6F3EA; }
     else if (k === "s" || k === "S") toggleNotes();
     else if (k === "f" || k === "F") full();
   });
-  stage.addEventListener("click", function (e) { show(cur + (e.clientX > window.innerWidth / 2 ? 1 : -1)); });
+  stage.addEventListener("click", function (e) { if (list) return; show(cur + (e.clientX > window.innerWidth / 2 ? 1 : -1)); });
   var x0 = null;
   document.addEventListener("touchstart", function (e) { x0 = e.touches[0].clientX; }, { passive: true });
   document.addEventListener("touchend", function (e) {
-    if (x0 === null) return;
+    if (x0 === null || list) return;
     var dx = e.changedTouches[0].clientX - x0;
     if (Math.abs(dx) > 40) show(cur + (dx < 0 ? 1 : -1));
     x0 = null;
   });
   btnNotes.addEventListener("click", toggleNotes);
+  /* Touch screens have no keys to name; iPhones can't make a page fullscreen. */
+  var btnFull = document.getElementById("btn-full");
+  if (touch) { btnView.textContent = "list"; btnNotes.textContent = "notes"; btnFull.textContent = "fullscreen"; }
+  if (!document.documentElement.requestFullscreen) btnFull.hidden = true;
+  btnView.addEventListener("click", function () { chosen = !list; setView(); });
+  if (upright.addEventListener) upright.addEventListener("change", function () { chosen = null; setView(); });
   document.getElementById("btn-full").addEventListener("click", full);
   window.addEventListener("resize", fit);
 
-  fit();
   var n = parseInt(location.hash.slice(1), 10);
   show(n > 0 ? n - 1 : 0);
+  setView();
 })();
 </script>
 </body>
