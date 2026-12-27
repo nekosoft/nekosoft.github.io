@@ -63,9 +63,25 @@ td:first-child{font-weight:600;white-space:nowrap}
 .screens strong{display:block;font-family:var(--head);font-size:21px;margin-bottom:4px}
 .screens p{margin:0;color:#333;font-size:17px}
 .plain{margin:0;padding-left:1.1em}.plain li{margin:6px 0}
+/* Pictures of the screen, drawn from the firmware's own pixel art. */
+.px{image-rendering:pixelated;image-rendering:crisp-edges}
+.shots{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin:8px 0 24px}
+.shots figure{margin:0}
+.shots img{display:block;width:100%;height:auto;border:6px solid #15171c;border-radius:8px;background:#000}
+.shots figcaption{font-size:16px;color:#333;margin-top:8px;line-height:1.45}
+.shots figcaption strong{display:block;font-family:var(--head);font-size:18px;color:var(--ink)}
+.screens .nav{display:flex;align-items:center;gap:12px}
+.screens .nav img{width:38px;height:42px;flex:none}
+.bells{display:flex;gap:10px;align-items:center;margin:8px 0 0;font-size:16px;color:#333}
+.bells img{width:30px;height:33px}
+.icons td:first-child{width:56px}
+.icons img{width:36px;height:36px;display:block}
+.icons td{vertical-align:middle}
+.note{font-size:15px;color:var(--soft);font-style:italic}
 footer{border-top:2px solid var(--ink);padding-top:14px;font-size:15px;color:var(--soft)}
 @media(max-width:860px){
   .board,.screens{grid-template-columns:1fr;gap:28px}
+  .shots{grid-template-columns:1fr;max-width:420px}
   .contents ol{columns:1}
 }
 @media(max-width:560px){
@@ -109,6 +125,7 @@ footer{border-top:2px solid var(--ink);padding-top:14px;font-size:15px;color:var
     <li><a href="#touch">Touch screen</a></li>
     <li><a href="#screens">The screens</a></li>
     <li><a href="#fish">What the fish is telling you</a></li>
+    <li><a href="#icons">The device icons</a></li>
     <li><a href="#detail">Looking closer, and ignoring things</a></li>
     <li><a href="#settings">Settings, one by one</a></li>
     <li><a href="#surveillance">Surveillance mode</a></li>
@@ -161,7 +178,8 @@ footer{border-top:2px solid var(--ink);padding-top:14px;font-size:15px;color:var
       <dt>Power</dt><dd>USB-C, or a small LiPo battery</dd>
     </dl>
   </div>
-  <p class="prose" style="margin-top:24px">It listens to Bluetooth and Wi-Fi around you and recognises trackers, cameras, body cams, drones and hacking tools by what they broadcast. It never transmits: both scans are passive, so nobody can follow it by its own radio.</p>
+  <p class="note" style="margin-top:16px">The pictures of the screen on this page are drawn from the board's own pixel art. The lettering on the real screen is chunkier.</p>
+  <p class="prose" style="margin-top:12px">It listens to Bluetooth and Wi-Fi around you and recognises trackers, cameras, body cams, drones and hacking tools by what they broadcast. It never transmits: both scans are passive, so nobody can follow it by its own radio.</p>
 </section>
 
 <section class="section" id="start">
@@ -209,10 +227,11 @@ footer{border-top:2px solid var(--ink);padding-top:14px;font-size:15px;color:var
   <h2>The screens</h2>
   <p class="prose">Every screen has the same column of icons down the right-hand edge. From top to bottom:</p>
   <ul class="screens">
-    <li><strong>SNIFF (magnifier)</strong><p>Everything both radios can hear right now, recognised devices first. Each row has an icon, a name, the signal strength and how long ago it was heard.</p></li>
-    <li><strong>ALERT (bell)</strong><p>Only what's raising an alert. The bell turns red for a serious alert and amber for a milder one. Things drop off a minute after they were last heard.</p></li>
-    <li><strong>SET (gear)</strong><p>Settings: see <a href="#settings">Settings, one by one</a>.</p></li>
-    <li><strong>FEED (heart)</strong><p>Drops a pinch of food into the bowl, and the fish goes after it. If you picked the cat, it gets treats instead.</p></li>
+    <li><strong class="nav"><img class="px" src="img/nav_sniff.svg" alt="">SNIFF (magnifier)</strong><p>Everything both radios can hear right now, recognised devices first. Each row has an icon, a name, the signal strength and how long ago it was heard.</p></li>
+    <li><strong class="nav"><img class="px" src="img/nav_alert.svg" alt="">ALERT (bell)</strong><p>Only what's raising an alert. The bell turns red for a serious alert and amber for a milder one. Things drop off a minute after they were last heard.</p>
+      <p class="bells"><img class="px" src="img/nav_alert-high.svg" alt="The bell on red"> serious <img class="px" src="img/nav_alert-medium.svg" alt="The bell on amber"> milder <img class="px" src="img/nav_alert.svg" alt="The bell on grey"> nothing</p></li>
+    <li><strong class="nav"><img class="px" src="img/nav_set.svg" alt="">SET (gear)</strong><p>Settings: see <a href="#settings">Settings, one by one</a>.</p></li>
+    <li><strong class="nav"><img class="px" src="img/nav_feed.svg" alt="">FEED (heart)</strong><p>Drops a pinch of food into the bowl, and the fish goes after it. If you picked the cat, it gets treats instead.</p></li>
   </ul>
   <h3>The top bar</h3>
   <p class="prose">At home, the top bar sums things up, for example <em>all quiet, 1 tag, 4 Apple</em>: the mood, then trackers and Apple Find My devices heard in the last minute. Most of those are just people's phones and earbuds. Being nearby doesn't make them an alert. On the right is the battery.</p>
@@ -221,12 +240,20 @@ footer{border-top:2px solid var(--ink);padding-top:14px;font-size:15px;color:var
 <section class="section" id="fish">
   <h2>What the fish is telling you</h2>
   <p class="intro">The fish is the dashboard. It reacts to what's <em>new</em>.</p>
+  <div class="shots">
+    <figure><img class="px" src="img/home-calm.svg" width="320" height="170" alt="Home screen, all quiet: the fish swims, the lantern is dark, the top bar reads all quiet, 1 tag, and the bell is grey.">
+      <figcaption><strong>All quiet</strong>The fish swims, the lantern is dark, the bell is grey.</figcaption></figure>
+    <figure><img class="px" src="img/home-curious.svg" width="320" height="170" alt="Home screen, something new: the fish stops with an amber question mark, the lantern glows amber and the bell is amber.">
+      <figcaption><strong>Something new</strong>A <strong style="display:inline;font-family:inherit;font-size:inherit">?</strong> over the fish. Amber lantern and bell for a milder alert.</figcaption></figure>
+    <figure><img class="px" src="img/home-alarmed.svg" width="320" height="170" alt="Home screen, a serious alert: red top bar reading ALERT, 7 tags, a red exclamation mark over the fish, a red lantern and a red bell.">
+      <figcaption><strong>Serious alert</strong>A red <strong style="display:inline;font-family:inherit;font-size:inherit">!</strong>, a red top bar, and the lantern and bell flash red.</figcaption></figure>
+  </div>
   <div class="scroll">
   <table>
     <thead><tr><th>The fish</th><th>What it means</th></tr></thead>
     <tbody>
       <tr><td>swimming about</td><td>Nothing new.</td></tr>
-      <tr><td>stops, yellow <strong>?</strong></td><td>Something noteworthy just turned up, like a Tile or a GoPro (10 seconds). Or a milder alert: something that might be recording but is ordinary, like a doorbell camera, a Flipper or a drone (30 seconds).</td></tr>
+      <tr><td>stops, amber <strong>?</strong></td><td>Something noteworthy just turned up, like a Tile or a GoPro (10 seconds). Or a milder alert: something that might be recording but is ordinary, like a doorbell camera, a Flipper or a drone (30 seconds).</td></tr>
       <tr><td>darting about, red <strong>!</strong></td><td>A serious alert: police kit such as body cams, plate readers, camera glasses, or a tracker that's following you.</td></tr>
     </tbody>
   </table>
@@ -238,6 +265,34 @@ footer{border-top:2px solid var(--ink);padding-top:14px;font-size:15px;color:var
     <li><strong>BLE spam:</strong> a burst of fake pairing pop-ups from lots of new addresses close by, the kind a Flipper sends. Ordinary earbuds in a crowd don't set it off.</li>
     <li><strong>Evil twin:</strong> one Wi-Fi name served both open and locked, a classic trick for catching logins.</li>
   </ul>
+</section>
+
+<section class="section" id="icons">
+  <h2>The device icons</h2>
+  <p class="prose">Each row in ALERT and SNIFF starts with a little icon for what kind of thing it is.</p>
+  <div class="scroll">
+  <table class="icons">
+    <thead><tr><th>Icon</th><th>What it is</th></tr></thead>
+    <tbody>
+      <tr><td><img class="px" src="img/icon_airtag.svg" alt=""></td><td><strong>Apple Find My</strong><br>An AirTag, or an iPhone, Mac or AirPods taking part in Find My. Listed as <em>Apple FM</em> near its owner, <em>Apple away</em> when it's away from them.</td></tr>
+      <tr><td><img class="px" src="img/icon_findmy.svg" alt=""></td><td><strong>Other tracking tags</strong><br>Google Find My Device tags, Pebblebee and other tags that follow the shared tracker standard, and Fast Pair earbuds.</td></tr>
+      <tr><td><img class="px" src="img/icon_smarttag.svg" alt=""></td><td><strong>Samsung SmartTag</strong></td></tr>
+      <tr><td><img class="px" src="img/icon_tile.svg" alt=""></td><td><strong>Tile</strong></td></tr>
+      <tr><td><img class="px" src="img/icon_chipolo.svg" alt=""></td><td><strong>Chipolo</strong></td></tr>
+      <tr><td><img class="px" src="img/icon_camera.svg" alt=""></td><td><strong>Cameras</strong><br>Security, doorbell, action and dash cameras: Ring, Nest, Hikvision, Axis, GoPro and many more.</td></tr>
+      <tr><td><img class="px" src="img/icon_flock.svg" alt=""></td><td><strong>Plate readers and speed cameras</strong><br>Flock, Gatso, Jenoptik and other number-plate and traffic cameras.</td></tr>
+      <tr><td><img class="px" src="img/icon_bodycam.svg" alt=""></td><td><strong>Body cams and police radios</strong><br>Axon, Motorola and other body-worn cameras.</td></tr>
+      <tr><td><img class="px" src="img/icon_glasses.svg" alt=""></td><td><strong>Camera glasses</strong><br>Meta Ray-Ban glasses and Snap Spectacles.</td></tr>
+      <tr><td><img class="px" src="img/icon_drone.svg" alt=""></td><td><strong>Drones</strong><br>A drone broadcasting Remote ID, its legally required ID tag.</td></tr>
+      <tr><td><img class="px" src="img/icon_hacktool.svg" alt=""></td><td><strong>Hacking tools</strong><br>A Flipper Zero or a Wi-Fi Pineapple.</td></tr>
+      <tr><td><img class="px" src="img/icon_skimmer.svg" alt=""></td><td><strong>Bluetooth serial module</strong><br>The kind of cheap radio module found in some card skimmers. Also in lots of harmless hobby gadgets.</td></tr>
+      <tr><td><img class="px" src="img/icon_car.svg" alt=""></td><td><strong>Cars and vehicle modems</strong><br>A Tesla, or an LTE router of the kind fitted to vans and buses.</td></tr>
+      <tr><td><img class="px" src="img/icon_ble.svg" alt=""></td><td><strong>Other Bluetooth</strong><br>Something on Bluetooth it doesn't recognise.</td></tr>
+      <tr><td><img class="px" src="img/icon_wifi.svg" alt=""></td><td><strong>Other Wi-Fi</strong><br>A Wi-Fi network it doesn't recognise.</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="note" style="margin-top:14px">A <strong>?</strong> after a name means it was matched by a broad rule, so it's less certain.</p>
 </section>
 
 <section class="section" id="detail">
