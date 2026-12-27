@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flash your fish-n-chips board | Luda Hex</title>
+<meta name="description" content="Put the fish-n-chips firmware on a LilyGo T-Display board straight from your browser: pick your board, plug it in, press Install.">
+<meta property="og:title" content="Flash your fish-n-chips board">
+<meta property="og:description" content="Pick your board, plug it in, press Install. No software to set up.">
+<meta property="og:image" content="https://ludahex.nl/projects/fish_chips_workshop/fish-chips-art-rotation.gif">
+<style>
+/* Fonts are self-hosted: an anti-surveillance page shouldn't phone a font CDN. */
+@font-face{font-family:"Playfair Display";font-weight:700;src:url(../fonts/playfair-display-latin-700-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Source Serif 4";font-weight:400;src:url(../fonts/source-serif-4-latin-400-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Source Serif 4";font-weight:400;font-style:italic;src:url(../fonts/source-serif-4-latin-400-italic.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Source Serif 4";font-weight:600;src:url(../fonts/source-serif-4-latin-600-normal.woff2) format("woff2");font-display:swap}
+:root{--paper:#fff;--ink:#111;--soft:#5a5a5a;--line:#d8d8d8;--tint:#f5f5f2;--head:"Playfair Display",Georgia,serif;--body:"Source Serif 4",Georgia,serif;color-scheme:light}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:19px/1.65 var(--body)}
+a{color:var(--ink);text-underline-offset:3px}
+a:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+p{margin:0 0 1em}
+h1,h2,h3{font-family:var(--head);font-weight:700;line-height:1.15;margin:0}
+.sheet{width:min(1040px,calc(100% - 48px));margin:0 auto;padding:40px 0 64px}
+.masthead{text-align:center;padding-bottom:18px;border-bottom:2px solid var(--ink)}
+.masthead h1{font-size:clamp(36px,6vw,60px);letter-spacing:-.01em}
+.masthead p{font-style:italic;color:var(--soft);margin:6px 0 0}
+.dateline{display:flex;justify-content:space-between;gap:16px;padding:8px 0;border-bottom:1px solid var(--ink);font-size:15px;color:var(--soft)}
+/* Same bar of links as the workshop page. */
+.topnav{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--ink);padding:10px 0;display:flex;justify-content:center;gap:4px 22px;flex-wrap:wrap;font-size:16px}
+.topnav a{text-decoration:none;white-space:nowrap}
+.topnav a:hover{text-decoration:underline}
+.topnav .main{font-weight:600}
+.topnav [aria-current]{text-decoration:underline;text-decoration-thickness:2px}
+.section{padding:44px 0;border-top:1px solid var(--line);scroll-margin-top:64px}
+.section:first-of-type{border-top:0}
+.section>h2{font-size:30px;margin-bottom:18px}
+.intro{font-size:21px;line-height:1.5;max-width:62ch}
+.prose{max-width:66ch}
+.label{font-size:15px;color:var(--soft);margin:0 0 8px}
+/* Step 1: pick a board. Radio cards, one per board. */
+.boards{display:grid;grid-template-columns:repeat(2,1fr);gap:20px;border:0;margin:0;padding:0;min-width:0}
+.boards legend{font-family:var(--head);font-size:22px;margin-bottom:14px;padding:0}
+.board{position:relative;display:block;border:1.5px solid var(--ink);border-radius:8px;padding:18px 20px 18px 54px;cursor:pointer;min-width:0}
+.board input{position:absolute;left:20px;top:22px;width:20px;height:20px;margin:0;accent-color:var(--ink)}
+.board strong{display:block;font-family:var(--head);font-size:21px;line-height:1.25}
+.board span{display:block;font-size:16px;color:#333;margin-top:4px}
+.board em{display:inline-block;margin-top:8px;font-size:14px;font-style:normal;background:var(--tint);border-radius:4px;padding:1px 8px;color:var(--soft)}
+.board:has(input:checked){background:var(--tint);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.board:has(input:focus-visible){outline:2px solid var(--ink);outline-offset:3px}
+/* Step 2: the install button. */
+.install{margin:28px 0 0;padding:24px;border:1.5px solid var(--ink);border-radius:8px;display:flex;gap:24px;align-items:center;flex-wrap:wrap}
+.install .what{flex:1;min-width:220px}
+.install .what strong{display:block;font-family:var(--head);font-size:22px}
+.install .what span{color:var(--soft);font-size:16px}
+.btn{display:inline-block;padding:13px 26px;border:1.5px solid var(--ink);background:var(--ink);color:var(--paper);font:600 18px var(--body);cursor:pointer;border-radius:0}
+.btn:hover{background:#333}
+.btn:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.warn{flex-basis:100%;border-left:4px solid var(--ink);background:var(--tint);padding:12px 16px;font-size:17px}
+.warn p:last-child{margin:0}
+.steps{margin:0;padding-left:1.3em;max-width:66ch}
+.steps li{margin:8px 0}
+.callout{border-left:4px solid var(--ink);background:var(--tint);padding:14px 18px;margin:20px 0;max-width:66ch}
+.callout p:last-child{margin:0}
+.plain{margin:0;padding-left:1.1em;max-width:66ch}.plain li{margin:6px 0}
+footer{border-top:2px solid var(--ink);padding-top:14px;font-size:15px;color:var(--soft)}
+@media(max-width:760px){
+  .boards{grid-template-columns:1fr}
+}
+@media(max-width:560px){
+  body{font-size:18px}.sheet{width:calc(100% - 32px);padding-top:24px}
+  .dateline{flex-direction:column;gap:0}
+  .topnav{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;gap:18px;padding:10px 2px;scrollbar-width:none}
+  .section{padding:36px 0;scroll-margin-top:52px}
+  .install{padding:18px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+<!-- ESP Web Tools: talks to the board over Web Serial and writes the image. -->
+<script type="module" src="https://unpkg.com/esp-web-tools@10.4.0/dist/web/install-button.js"></script>
+</head>
+<body>
+<div class="sheet">
+<header>
+  <div class="masthead">
+    <h1>Flash your board</h1>
+    <p>Put fish-n-chips on it, straight from your browser</p>
+  </div>
+  <div class="dateline">
+    <span>Fish &amp; Chips workshop</span>
+    <span><a href="https://github.com/nekosoft/fish-n-chips/releases/tag/v0.1.4" target="_blank" rel="noopener noreferrer">Firmware v0.1.4</a></span>
+    <span>No software to set up</span>
+  </div>
+</header>
+<nav class="topnav" aria-label="Workshop">
+  <a class="main" href="../slides/">Slides</a>
+  <a href="../#events">When</a>
+  <a href="../#makers">The board</a>
+  <a href="../#plan">The plan</a>
+  <a href="../guide/">How to use it</a>
+  <a href="./" aria-current="page">Flash</a>
+  <a href="https://github.com/nekosoft/fish-n-chips" target="_blank" rel="noopener noreferrer">Firmware</a>
+  <a href="../#support">Support us</a>
+</nav>
+
+<main>
+<section class="section" id="flash">
+  <p class="intro">Got a board from the workshop, or your own LilyGo T-Display? Pick it below, plug it in and press Install. It takes about a minute.</p>
+  <p class="prose">You need <strong>Chrome or Edge on a computer</strong> (not a phone or tablet) and a <strong>USB-C cable that carries data</strong>. Some cables only charge: if nothing shows up, try another.</p>
+
+  <fieldset class="boards">
+    <legend>1. Which board?</legend>
+    <label class="board">
+      <input type="radio" name="board" value="tdisplay-s3" data-chip="ESP32-S3" data-name="LilyGo T-Display S3" checked>
+      <strong>T-Display S3</strong>
+      <span>1.9″ screen, two buttons, USB-C. With or without touch. This is the workshop board.</span>
+    </label>
+    <label class="board">
+      <input type="radio" name="board" value="tdisplay-v1.1" data-chip="ESP32" data-name="LilyGo T-Display v1.1">
+      <strong>T-Display v1.1</strong>
+      <span>The older, smaller one: 1.14″ screen, two buttons.</span>
+      <em>Builds, but not yet tested on a real board</em>
+    </label>
+  </fieldset>
+
+  <div class="install">
+    <div class="what">
+      <strong>2. Plug it in and press Install</strong>
+      <span id="picked" data-version="v0.1.4">fish-n-chips v0.1.4 for the LilyGo T-Display S3</span>
+    </div>
+    <esp-web-install-button id="installer" manifest="firmware/v0.1.4/manifest-tdisplay-s3.json">
+      <button slot="activate" class="btn" type="button">Install</button>
+      <div slot="unsupported" class="warn">
+        <p><strong>This browser can't talk to the board.</strong> Open this page in Chrome or Edge on a computer. Phones, tablets, Safari and Firefox can't flash it.</p>
+      </div>
+      <div slot="not-allowed" class="warn">
+        <p><strong>Flashing needs a secure page.</strong> Open it at <a href="https://ludahex.nl/projects/fish_chips_workshop/flash/">ludahex.nl/projects/fish_chips_workshop/flash</a>.</p>
+      </div>
+    </esp-web-install-button>
+  </div>
+</section>
+
+<section class="section" id="steps">
+  <h2>Step by step</h2>
+  <ol class="steps">
+    <li>Plug the board into your computer with the USB-C cable.</li>
+    <li>Pick your board above and press <strong>Install</strong>.</li>
+    <li>Your browser lists the serial ports it can see. Pick the one that appeared when you plugged in (often called <em>USB JTAG/serial debug unit</em> or <em>usbmodem</em>) and press <strong>Connect</strong>.</li>
+    <li>When it asks, choose <strong>Erase</strong>. That wipes the old settings and ignore list, so a used board starts fresh.</li>
+    <li>Wait for it to finish, about a minute. The board restarts and the fish appears.</li>
+  </ol>
+  <div class="callout">
+    <p><strong>The radios start off.</strong> A freshly flashed board is a pet: it listens to nothing until you go to <strong>SETTINGS</strong> and set <strong>Radios</strong> to <strong>on</strong>. <a href="../guide/#start">How to turn them on</a>, and the rest of the <a href="../guide/">guide to using it</a>.</p>
+  </div>
+</section>
+
+<section class="section" id="trouble">
+  <h2>If it doesn't work</h2>
+  <ul class="plain">
+    <li><strong>No port in the list:</strong> the cable probably only charges. Try another one, and plug straight into the computer rather than a hub.</li>
+    <li><strong>It won't connect, or stops partway:</strong> unplug the board. Hold its <strong>BOOT</strong> button, plug it back in, then let go and press Install again. That puts it in flashing mode.</li>
+    <li><strong>The screen stays dark afterwards:</strong> press the reset button (RST) on the side, or unplug it and plug it back in.</li>
+    <li><strong>Linux:</strong> you may need to add yourself to the <code>dialout</code> group to use serial ports.</li>
+  </ul>
+</section>
+
+<section class="section" id="what">
+  <h2>What gets installed</h2>
+  <p class="prose">The <a href="https://github.com/nekosoft/fish-n-chips/releases/tag/v0.1.4" target="_blank" rel="noopener noreferrer">v0.1.4 release</a> of fish-n-chips, the same image you can download from GitHub, served from this site so your browser can reach it. The source is on <a href="https://github.com/nekosoft/fish-n-chips" target="_blank" rel="noopener noreferrer">GitHub</a> under the GPL-3.0-or-later licence: read it, change it, share it.</p>
+  <p class="prose">Flashing happens between your browser and the board. Nothing about you or your board is sent anywhere. The flashing tool is <a href="https://esphome.github.io/esp-web-tools/" target="_blank" rel="noopener noreferrer">ESP Web Tools</a>, loaded from unpkg.</p>
+</section>
+</main>
+
+<footer>Published by <a href="https://ludahex.nl">Luda Hex</a> · <a href="https://github.com/nekosoft/fish-n-chips" target="_blank" rel="noopener noreferrer">fish-n-chips firmware</a> by Yianna Paris, aka punk_fairybread · <a href="../">Back to the workshop</a></footer>
+</div>
+<script>
+/* The board picker points the install button at that board's manifest. */
+(function () {
+  var btn = document.getElementById("installer");
+  var picked = document.getElementById("picked");
+  var version = picked.getAttribute("data-version");
+  document.querySelectorAll('input[name="board"]').forEach(function (r) {
+    r.addEventListener("change", function () {
+      if (!r.checked) return;
+      btn.setAttribute("manifest", "firmware/" + version + "/manifest-" + r.value + ".json");
+      picked.textContent = "fish-n-chips " + version + " for the " + r.getAttribute("data-name");
+    });
+  });
+})();
+</script>
+</body>
+</html>
