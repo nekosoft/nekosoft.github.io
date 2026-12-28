@@ -1,8 +1,0 @@
-{
-  "name": "fish-n-chips",
-  "version": "v0.1.4",
-  "new_install_prompt_erase": true,
-  "builds": [
-    { "chipFamily": "ESP32-S3", "parts": [{ "path": "fish-n-chips-v0.1.4-tdisplay-s3.bin", "offset": 0 }] }
-  ]
-}
