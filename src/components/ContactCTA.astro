@@ -14,9 +14,37 @@
       <a class="btn ghost" href="https://github.com/nekosoft">
         Find me on GitHub
       </a>
+      {/* The address is never in the HTML: the script below assembles it on
+          click, so scrapers that only read the page don't find it. */}
+      <button class="btn ghost" type="button" data-email-reveal hidden>
+        Email me
+      </button>
     </div>
   </div>
 </section>
+
+<script>
+  // Stored reversed and split so the address never appears as plain text.
+  const parts = ['annaiy', 'xehadul', 'ln'];
+  const email = (i: number) => parts[i].split('').reverse().join('');
+
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-email-reveal]')) {
+    // Without JavaScript the button would do nothing, so it starts hidden.
+    button.hidden = false;
+    button.addEventListener('click', () => {
+      const address = `${email(0)}@${email(1)}.${email(2)}`;
+      const link = document.createElement('a');
+      // Copy the class and Astro's scoping attribute so the link keeps the button style.
+      for (const { name, value } of button.attributes) {
+        if (name === 'class' || name.startsWith('data-astro-cid')) link.setAttribute(name, value);
+      }
+      link.href = `mailto:${address}`;
+      link.textContent = address;
+      button.replaceWith(link);
+      link.focus();
+    });
+  }
+</script>
 
 <style>
   .cta-strip {
@@ -58,6 +86,10 @@
 
   .btn {
     display: inline-block;
+    background: none;
+    font-family: inherit;
+    line-height: inherit;
+    cursor: pointer;
     padding: var(--space-3) var(--space-5);
     border-radius: var(--radius);
     font-weight: 600;
