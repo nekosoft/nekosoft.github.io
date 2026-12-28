@@ -1,0 +1,8 @@
+{
+  "name": "fish-n-chips",
+  "version": "v0.1.5",
+  "new_install_prompt_erase": true,
+  "builds": [
+    { "chipFamily": "ESP32", "parts": [{ "path": "fish-n-chips-v0.1.5-tdisplay-v1.1.bin", "offset": 0 }] }
+  ]
+}
