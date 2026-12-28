@@ -99,6 +99,11 @@ h1,h2,h3{font-family:var(--head);font-weight:700;line-height:1.15;margin:0}
 .events:has(.event)+.no-events{display:none}
 .events:not(:has(.event)){border-top:0}
 
+/* Sold-out notice: the loudest thing on the page, in newspaper-headline style. */
+.soldout{margin:32px 0 0;padding:20px 16px 22px;background:var(--ink);color:var(--paper);text-align:center}
+.soldout strong{display:block;font-family:var(--head);font-weight:700;font-size:clamp(44px,11vw,120px);line-height:1;letter-spacing:.02em;text-transform:uppercase}
+.soldout span{display:block;font-style:italic;font-size:clamp(17px,2.4vw,22px);margin-top:8px}
+
 /* Announcement under the dateline, centred above the lead story. */
 .announce{text-align:center;margin:32px 0 0;text-wrap:balance}
 .announce span{display:block;font-size:16px;color:var(--soft)}
@@ -165,6 +170,10 @@ footer{border-top:2px solid var(--ink);padding-top:14px;font-size:15px;color:var
   <a href="https://github.com/nekosoft/fish-n-chips" target="_blank" rel="noopener noreferrer">Firmware</a>
   <a href="#support">Support us</a>
 </nav>
+<p class="soldout" role="status">
+  <strong>Sold out</strong>
+  <span>Fish &amp; Chips are sold out</span>
+</p>
 <p class="announce">
   <span>We're debuting our community workshop at</span>
   <strong>CCC – Chaos Communication Congress, Hamburg</strong>
