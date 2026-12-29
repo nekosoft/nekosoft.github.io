@@ -89,7 +89,7 @@ footer{border-top:2px solid var(--ink);padding-top:14px;font-size:15px;color:var
   </div>
   <div class="dateline">
     <span>Fish &amp; Chips workshop</span>
-    <span><a href="https://github.com/nekosoft/fish-n-chips/releases/tag/v0.1.5" target="_blank" rel="noopener noreferrer">Firmware v0.1.5</a></span>
+    <span><a href="https://github.com/nekosoft/fish-n-chips/releases/tag/v0.1.6" target="_blank" rel="noopener noreferrer">Firmware v0.1.6</a></span>
     <span>No software to set up</span>
   </div>
 </header>
@@ -112,24 +112,24 @@ footer{border-top:2px solid var(--ink);padding-top:14px;font-size:15px;color:var
   <fieldset class="boards">
     <legend>1. Which board?</legend>
     <label class="board">
-      <input type="radio" name="board" value="tdisplay-s3" data-chip="ESP32-S3" data-name="LilyGo T-Display S3" checked>
+      <input type="radio" name="board" value="tdisplay-s3" data-chip="ESP32-S3" data-name="LilyGo T-Display S3" data-version="v0.1.6" checked>
       <strong>T-Display S3</strong>
       <span>1.9″ screen, two buttons, USB-C. With or without touch. This is the workshop board.</span>
     </label>
     <label class="board">
-      <input type="radio" name="board" value="tdisplay-v1.1" data-chip="ESP32" data-name="LilyGo T-Display v1.1">
+      <input type="radio" name="board" value="tdisplay-v1.1" data-chip="ESP32" data-name="LilyGo T-Display v1.1" data-version="v0.1.5">
       <strong>T-Display v1.1</strong>
       <span>The older, smaller one: 1.14″ screen, two buttons.</span>
-      <em>Builds, but not yet tested on a real board</em>
+      <em>Stays on v0.1.5: not yet tested on a real board</em>
     </label>
   </fieldset>
 
   <div class="install">
     <div class="what">
       <strong>2. Plug it in and press Install</strong>
-      <span id="picked" data-version="v0.1.5">fish-n-chips v0.1.5 for the LilyGo T-Display S3</span>
+      <span id="picked">fish-n-chips v0.1.6 for the LilyGo T-Display S3</span>
     </div>
-    <esp-web-install-button id="installer" manifest="firmware/v0.1.5/manifest-tdisplay-s3.json">
+    <esp-web-install-button id="installer" manifest="firmware/v0.1.6/manifest-tdisplay-s3.json">
       <button slot="activate" class="btn" type="button">Install</button>
       <div slot="unsupported" class="warn">
         <p><strong>This browser can't talk to the board.</strong> Open this page in Chrome or Edge on a computer. Phones, tablets, Safari and Firefox can't flash it.</p>
@@ -167,7 +167,7 @@ footer{border-top:2px solid var(--ink);padding-top:14px;font-size:15px;color:var
 
 <section class="section" id="what">
   <h2>What gets installed</h2>
-  <p class="prose">The <a href="https://github.com/nekosoft/fish-n-chips/releases/tag/v0.1.5" target="_blank" rel="noopener noreferrer">v0.1.5 release</a> of fish-n-chips, the same image you can download from GitHub, served from this site so your browser can reach it. The source is on <a href="https://github.com/nekosoft/fish-n-chips" target="_blank" rel="noopener noreferrer">GitHub</a> under the GPL-3.0-or-later licence: read it, change it, share it.</p>
+  <p class="prose">For the T-Display S3, the <a href="https://github.com/nekosoft/fish-n-chips/releases/tag/v0.1.6" target="_blank" rel="noopener noreferrer">v0.1.6 release</a> of fish-n-chips; for the T-Display v1.1, <a href="https://github.com/nekosoft/fish-n-chips/releases/tag/v0.1.5" target="_blank" rel="noopener noreferrer">v0.1.5</a>, until a newer release has been tested on one. They are the same images you can download from GitHub, served from this site so your browser can reach them. The source is on <a href="https://github.com/nekosoft/fish-n-chips" target="_blank" rel="noopener noreferrer">GitHub</a> under the GPL-3.0-or-later licence: read it, change it, share it.</p>
   <p class="prose">Flashing happens between your browser and the board. Nothing about you or your board is sent anywhere. The flashing tool is <a href="https://esphome.github.io/esp-web-tools/" target="_blank" rel="noopener noreferrer">ESP Web Tools</a>, loaded from unpkg.</p>
 </section>
 </main>
@@ -175,14 +175,15 @@ footer{border-top:2px solid var(--ink);padding-top:14px;font-size:15px;color:var
 <footer>Published by <a href="https://ludahex.nl">Luda Hex</a> · <a href="https://github.com/nekosoft/fish-n-chips" target="_blank" rel="noopener noreferrer">fish-n-chips firmware</a> by Yianna Paris, aka punk_fairybread · <a href="../">Back to the workshop</a></footer>
 </div>
 <script>
-/* The board picker points the install button at that board's manifest. */
+/* The board picker points the install button at that board's manifest.
+ * Each board has its own version: the v1.1 can stay on an older release. */
 (function () {
   var btn = document.getElementById("installer");
   var picked = document.getElementById("picked");
-  var version = picked.getAttribute("data-version");
   document.querySelectorAll('input[name="board"]').forEach(function (r) {
     r.addEventListener("change", function () {
       if (!r.checked) return;
+      var version = r.getAttribute("data-version");
       btn.setAttribute("manifest", "firmware/" + version + "/manifest-" + r.value + ".json");
       picked.textContent = "fish-n-chips " + version + " for the " + r.getAttribute("data-name");
     });
